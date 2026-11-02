@@ -1,0 +1,46 @@
+/* Estilos propios. Bootstrap hace la mayor parte; aqui solo ajustamos detalles. */
+
+:root {
+  --color-colmado: #1f7a4d;       /* verde principal */
+  --color-colmado-oscuro: #165c3a;
+}
+
+body {
+  background-color: #f5f7f6;
+}
+
+.bg-colmado {
+  background-color: var(--color-colmado);
+}
+
+.btn-colmado {
+  background-color: var(--color-colmado);
+  border-color: var(--color-colmado);
+  color: #fff;
+}
+
+.btn-colmado:hover {
+  background-color: var(--color-colmado-oscuro);
+  border-color: var(--color-colmado-oscuro);
+  color: #fff;
+}
+
+.tarjeta-dato {
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.numero-grande {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* Botones comodos de tocar en el celular */
+@media (max-width: 576px) {
+  .btn {
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
+  }
+}
