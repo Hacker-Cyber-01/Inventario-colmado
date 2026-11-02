@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block titulo %}{{ 'Editar producto' if producto else 'Nuevo producto' }}{% endblock %}
+
+{# Un solo formulario sirve para crear y para editar.
+   'datos' trae lo que el usuario escribio si hubo un error; si no, usamos el producto. #}
+{% set v = datos or producto %}
+
+{% block contenido %}
+<h1 class="h3 mb-3">{{ 'Editar producto' if producto else 'Nuevo producto' }}</h1>
+
+<div class="card tarjeta-dato">
+  <div class="card-body">
+    <form method="post">
+      <div class="row g-3">
+        <div class="col-12 col-md-8">
+          <label for="nombre" class="form-label">Nombre</label>
+          <input type="text" class="form-control" id="nombre" name="nombre"
+                 value="{{ v.nombre if v else '' }}" required>
+        </div>
+        <div class="col-12 col-md-4">
+          <label for="categoria" class="form-label">Categoría</label>
+          <input type="text" class="form-control" id="categoria" name="categoria"
+                 value="{{ v.categoria if v else '' }}" placeholder="Ej: Bebidas">
+        </div>
+
+        <div class="col-6 col-md-3">
+          <label for="precio" class="form-label">Precio de venta (RD$)</label>
+          <input type="number" step="0.01" min="0" class="form-control" id="precio" name="precio"
+                 value="{{ v.precio if v else '' }}" required>
+        </div>
+        <div class="col-6 col-md-3">
+          <label for="costo" class="form-label">Costo (RD$)</label>
+          <input type="number" step="0.01" min="0" class="form-control" id="costo" name="costo"
+                 value="{{ v.costo if v else '' }}" required>
+        </div>
+        <div class="col-6 col-md-3">
+          <label for="stock" class="form-label">Cantidad en stock</label>
+          <input type="number" step="1" min="0" class="form-control" id="stock" name="stock"
+                 value="{{ v.stock if v else 0 }}" required>
+        </div>
+        <div class="col-6 col-md-3">
+          <label for="stock_minimo" class="form-label">Avisar cuando queden</label>
+          <input type="number" step="1" min="0" class="form-control" id="stock_minimo" name="stock_minimo"
+                 value="{{ v.stock_minimo if v else 5 }}" required>
+        </div>
+      </div>
+
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-colmado">Guardar</button>
+        <a href="{{ url_for('productos.lista') }}" class="btn btn-outline-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

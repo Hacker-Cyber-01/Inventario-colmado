@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block titulo %}Inventario{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Inventario</h1>
+  {% if current_user.es_admin %}
+    <a href="{{ url_for('productos.nuevo') }}" class="btn btn-colmado">+ Nuevo producto</a>
+  {% endif %}
+</div>
+
+<!-- Buscador: manda ?q=texto&bajos=1 por la URL (metodo GET) -->
+<form method="get" class="row g-2 mb-3">
+  <div class="col-12 col-md-6">
+    <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Buscar producto...">
+  </div>
+  <div class="col-6 col-md-3 d-flex align-items-center">
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" name="bajos" value="1" id="bajos" {{ 'checked' if solo_bajos }}>
+      <label class="form-check-label" for="bajos">Solo stock bajo</label>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <button class="btn btn-outline-secondary w-100" type="submit">Buscar</button>
+  </div>
+</form>
+
+<div class="card tarjeta-dato">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Producto</th>
+          <th>Categoría</th>
+          <th class="text-end">Precio</th>
+          <th class="text-end">Stock</th>
+          {% if current_user.es_admin %}<th class="text-end">Acciones</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in productos %}
+        <tr>
+          <td class="fw-semibold">{{ p.nombre }}</td>
+          <td>{{ p.categoria }}</td>
+          <td class="text-end">RD$ {{ '{:,.2f}'.format(p.precio) }}</td>
+          <td class="text-end">
+            {% if p.stock_bajo %}
+              <span class="badge text-bg-danger">{{ p.stock }} · bajo</span>
+            {% else %}
+              {{ p.stock }}
+            {% endif %}
+          </td>
+          {% if current_user.es_admin %}
+          <td class="text-end text-nowrap">
+            <a href="{{ url_for('productos.editar', producto_id=p.id) }}" class="btn btn-sm btn-outline-primary">Editar</a>
+            <!-- Eliminar usa POST (no un enlace) para que nadie borre algo por accidente -->
+            <form method="post" action="{{ url_for('productos.eliminar', producto_id=p.id) }}"
+                  class="d-inline" onsubmit="return confirm('¿Eliminar {{ p.nombre }}?');">
+              <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" class="text-center text-muted py-4">No hay productos que mostrar.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

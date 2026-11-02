@@ -1,0 +1,6 @@
+Flask>=3.0
+Flask-SQLAlchemy>=3.1
+Flask-Login>=0.6.3
+# Para el despliegue (cuando decidamos hosting) se agregaran, por ejemplo:
+# gunicorn
+# psycopg2-binary   (si usamos PostgreSQL)

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 mb-4">Hola, {{ current_user.nombre }} 👋</h1>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card tarjeta-dato h-100">
+      <div class="card-body">
+        <div class="text-muted small">Productos activos</div>
+        <div class="numero-grande">{{ total }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card tarjeta-dato h-100">
+      <div class="card-body">
+        <div class="text-muted small">Con stock bajo</div>
+        <div class="numero-grande {{ 'text-danger' if bajos }}">{{ bajos|length }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card tarjeta-dato">
+  <div class="card-body">
+    <h2 class="h5">⚠️ Hay que reponer</h2>
+    {% if bajos %}
+      <ul class="list-group list-group-flush">
+        {% for p in bajos %}
+        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+          <span>{{ p.nombre }}</span>
+          <span class="badge text-bg-danger">quedan {{ p.stock }} (mínimo {{ p.stock_minimo }})</span>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-muted mb-0">Todo el inventario está por encima del mínimo. 👍</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
