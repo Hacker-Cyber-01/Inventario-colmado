@@ -129,4 +129,6 @@ Haz commits pequeños y seguidos, no uno gigante al final. Los cambios se juntan
 
 - **Entrega (fecha última):** martes 1 de diciembre de 2026, subiendo el enlace del proyecto a la plataforma. Confirmar con el profe si ese día también es la presentación.
 - **Congelar el código:** 25 de noviembre.
-- Pendiente: decidir dónde se despliega (hosting) y probar un primer despliegue antes del 14 de noviembre.
+- Despliegue: el grupo eligió **Render**. La guía paso a paso está en [`DESPLIEGUE.md`](DESPLIEGUE.md). Falta hacer el primer despliegue de prueba antes del 14 de noviembre.
+
+> Las claves `admin123` y `encargado123` son solo para tu computadora. En el sitio publicado se usan otras, definidas como variables de entorno en Render.

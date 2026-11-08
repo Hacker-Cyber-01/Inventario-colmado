@@ -1,6 +1,7 @@
 Flask>=3.0
 Flask-SQLAlchemy>=3.1
 Flask-Login>=0.6.3
-# Para el despliegue (cuando decidamos hosting) se agregaran, por ejemplo:
-# gunicorn
-# psycopg2-binary   (si usamos PostgreSQL)
+
+# Para el despliegue en Render
+gunicorn>=22.0            # servidor que usa Render para correr la app
+psycopg2-binary>=2.9      # para conectarse a PostgreSQL
