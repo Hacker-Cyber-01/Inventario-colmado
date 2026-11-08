@@ -20,8 +20,26 @@ def _url_base_datos():
     return url
 
 
+def _clave_secreta():
+    """Clave que protege las sesiones de los usuarios.
+
+    - En tu computadora usa una clave de desarrollo (no importa si es conocida).
+    - En el hosting (cuando existe DATABASE_URL) es OBLIGATORIO definir la
+      variable SECRET_KEY. Si no, el programa se detiene para no quedar
+      publicado con una clave que todo el mundo conoce.
+    """
+    clave = os.environ.get("SECRET_KEY")
+    if clave:
+        return clave
+    if os.environ.get("DATABASE_URL"):
+        raise RuntimeError(
+            "Falta la variable de entorno SECRET_KEY. "
+            "Definela en el hosting (ver DESPLIEGUE.md)."
+        )
+    return "clave-solo-para-desarrollo"
+
+
 class Config:
-    # En el hosting se cambia esta clave con la variable de entorno SECRET_KEY
-    SECRET_KEY = os.environ.get("SECRET_KEY", "cambiar-esta-clave-en-produccion")
+    SECRET_KEY = _clave_secreta()
     SQLALCHEMY_DATABASE_URI = _url_base_datos()
     SQLALCHEMY_TRACK_MODIFICATIONS = False

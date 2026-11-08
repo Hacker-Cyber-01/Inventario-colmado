@@ -1,3 +1,6 @@
+import os
+
+import click
 from flask import Flask
 from flask_login import LoginManager
 from flask_sqlalchemy import SQLAlchemy
@@ -45,17 +48,34 @@ def registrar_comandos(app):
         from app.modelos.producto import Producto
         from app.modelos.usuario import Usuario
 
+        # En el hosting existe DATABASE_URL. Ahi NO se permiten las claves de
+        # demostracion: hay que definir ADMIN_PASSWORD y ENCARGADO_PASSWORD.
+        en_hosting = bool(os.environ.get("DATABASE_URL"))
+        clave_admin = os.environ.get("ADMIN_PASSWORD")
+        clave_encargado = os.environ.get("ENCARGADO_PASSWORD")
+
+        if en_hosting and not (clave_admin and clave_encargado):
+            raise click.ClickException(
+                "Faltan las variables ADMIN_PASSWORD y ENCARGADO_PASSWORD "
+                "(ver DESPLIEGUE.md)."
+            )
+
+        # En tu computadora, si no las defines, se usan las de demostracion
+        clave_admin = clave_admin or "admin123"
+        clave_encargado = clave_encargado or "encargado123"
+
         db.create_all()
 
-        # Usuarios de demostracion (cambiar las claves en produccion)
+        # Los usuarios solo se crean si no existen. Si ya existen, sus claves
+        # NO cambian aunque cambies las variables de entorno.
         if not Usuario.query.filter_by(usuario="admin").first():
             admin = Usuario(nombre="Dueno del colmado", usuario="admin", rol="admin")
-            admin.poner_clave("admin123")
+            admin.poner_clave(clave_admin)
             db.session.add(admin)
 
         if not Usuario.query.filter_by(usuario="encargado").first():
             encargado = Usuario(nombre="Encargado de turno", usuario="encargado", rol="encargado")
-            encargado.poner_clave("encargado123")
+            encargado.poner_clave(clave_encargado)
             db.session.add(encargado)
 
         # Productos de demostracion
@@ -83,4 +103,7 @@ def registrar_comandos(app):
                 )
 
         db.session.commit()
-        print("Listo. Usuarios: admin/admin123 y encargado/encargado123")
+        if en_hosting:
+            print("Listo. Base de datos preparada (usuarios: admin y encargado).")
+        else:
+            print("Listo. Usuarios: admin/admin123 y encargado/encargado123")
