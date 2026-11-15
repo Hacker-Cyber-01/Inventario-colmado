@@ -75,9 +75,14 @@ def registrar_comandos(app):
         # Los usuarios solo se crean si no existen. Si ya existen, sus claves
         # NO cambian aunque cambies las variables de entorno.
         if not Usuario.query.filter_by(usuario="admin").first():
-            admin = Usuario(nombre="Dueno del colmado", usuario="admin", rol="admin")
+            admin = Usuario(nombre="Dueño del colmado", usuario="admin", rol="admin")
             admin.poner_clave(clave_admin)
             db.session.add(admin)
+
+        # Si la base es vieja, el nombre quedo sin la n con tilde: se corrige
+        admin_existente = Usuario.query.filter_by(usuario="admin").first()
+        if admin_existente and admin_existente.nombre == "Dueno del colmado":
+            admin_existente.nombre = "Dueño del colmado"
 
         if not Usuario.query.filter_by(usuario="encargado").first():
             encargado = Usuario(nombre="Encargado de turno", usuario="encargado", rol="encargado")
@@ -90,11 +95,11 @@ def registrar_comandos(app):
                 ("Arroz 5 lb", "Granos", 150, 120, 40, 10),
                 ("Habichuelas rojas 1 lb", "Granos", 70, 55, 25, 10),
                 ("Aceite 1 L", "Despensa", 210, 175, 4, 6),
-                ("Leche en polvo 400 g", "Lacteos", 340, 290, 12, 5),
+                ("Leche en polvo 400 g", "Lácteos", 340, 290, 12, 5),
                 ("Huevos (unidad)", "Despensa", 9, 7, 3, 30),
                 ("Refresco 2 L", "Bebidas", 95, 70, 18, 8),
-                ("Pan de agua", "Panaderia", 6, 4, 60, 20),
-                ("Jabon de cuaba", "Limpieza", 35, 25, 2, 5),
+                ("Pan de agua", "Panadería", 6, 4, 60, 20),
+                ("Jabón de cuaba", "Limpieza", 35, 25, 2, 5),
             ]
             for nombre, categoria, precio, costo, stock, minimo in demo:
                 db.session.add(
@@ -111,8 +116,8 @@ def registrar_comandos(app):
         # Clientes de demostracion para probar el fiado
         if Cliente.query.count() == 0:
             for nombre, telefono in [
-                ("Maria Perez", "809-555-0142"),
-                ("Jose Ramirez", "809-555-0177"),
+                ("María Pérez", "809-555-0142"),
+                ("José Ramírez", "809-555-0177"),
                 ("Ana de la Cruz", "829-555-0199"),
             ]:
                 db.session.add(Cliente(nombre=nombre, telefono=telefono))
