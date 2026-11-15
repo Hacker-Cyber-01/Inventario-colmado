@@ -35,6 +35,11 @@ def create_app():
     for modulo in (auth, inicio, productos, ventas, clientes, caja):
         app.register_blueprint(modulo.bp)
 
+    # Filtro para las plantillas: {{ producto.precio|dinero }}  ->  RD$150
+    from app.utils import dinero
+
+    app.jinja_env.filters["dinero"] = dinero
+
     registrar_comandos(app)
     return app
 
@@ -45,6 +50,7 @@ def registrar_comandos(app):
     @app.cli.command("init-db")
     def init_db():
         """Crea las tablas y carga datos de demostracion."""
+        from app.modelos.cliente import Cliente
         from app.modelos.producto import Producto
         from app.modelos.usuario import Usuario
 
@@ -101,6 +107,15 @@ def registrar_comandos(app):
                         stock_minimo=minimo,
                     )
                 )
+
+        # Clientes de demostracion para probar el fiado
+        if Cliente.query.count() == 0:
+            for nombre, telefono in [
+                ("Maria Perez", "809-555-0142"),
+                ("Jose Ramirez", "809-555-0177"),
+                ("Ana de la Cruz", "829-555-0199"),
+            ]:
+                db.session.add(Cliente(nombre=nombre, telefono=telefono))
 
         db.session.commit()
         if en_hosting:
