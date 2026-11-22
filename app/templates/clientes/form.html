@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titulo %}{{ 'Editar cliente' if cliente else 'Nuevo cliente' }}{% endblock %}
+
+{# Un solo formulario sirve para crear y para editar.
+   'datos' trae lo que el usuario escribio si hubo un error; si no, usamos el cliente. #}
+{% set v = datos or cliente %}
+
+{% block contenido %}
+<h1 class="h3 mb-3">{{ 'Editar cliente' if cliente else 'Nuevo cliente' }}</h1>
+
+<div class="card tarjeta-dato">
+  <div class="card-body">
+    <form method="post">
+      <div class="row g-3">
+        <div class="col-12 col-md-7">
+          <label for="nombre" class="form-label">Nombre</label>
+          <input type="text" class="form-control" id="nombre" name="nombre" maxlength="100"
+                 value="{{ v.nombre if v else '' }}" required>
+        </div>
+        <div class="col-12 col-md-5">
+          <label for="telefono" class="form-label">Teléfono (opcional)</label>
+          <input type="tel" class="form-control" id="telefono" name="telefono" maxlength="20"
+                 value="{{ (v.telefono or '') if v else '' }}" placeholder="809-555-0000">
+        </div>
+      </div>
+
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-colmado">Guardar</button>
+        <a href="{{ url_for('clientes.detalle', cliente_id=cliente.id) if cliente else url_for('clientes.index') }}"
+           class="btn btn-outline-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
