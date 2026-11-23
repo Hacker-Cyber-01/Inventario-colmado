@@ -47,7 +47,7 @@ def _leer_carrito(texto):
     El navegador manda algo como:  [{"id": 3, "cantidad": 2}, {"id": 7, "cantidad": 1}]
     Si algo no tiene sentido, lanza ValueError con un mensaje para el usuario.
     """
-    mensaje_malo = "El carrito llegó dañado. Intenta de nuevo."
+    mensaje_malo = "El carrito lleg\u00f3 da\u00f1ado. Intenta de nuevo."
 
     try:
         datos = json.loads(texto or "[]")
@@ -111,7 +111,7 @@ def registrar():
     # ---- 1. Metodo de pago -------------------------------------------------
     metodo = request.form.get("metodo", "")
     if metodo not in ("efectivo", "fiado"):
-        return _volver_con_error("El método de pago no es válido.")
+        return _volver_con_error("El m\u00e9todo de pago no es v\u00e1lido.")
 
     # ---- 2. Carrito --------------------------------------------------------
     try:
@@ -152,7 +152,9 @@ def registrar():
             return _volver_con_error("Escribe cuanto efectivo recibiste.")
         # Decimal acepta textos como "NaN" o "Infinity": los rechazamos
         if not recibido.is_finite():
-            return _volver_con_error("El efectivo recibido no es válido.")
+            return _volver_con_error("El efectivo recibido no es v\u00e1lido.")
+        if recibido > Decimal("99999999.99"):
+            return _volver_con_error("El efectivo recibido no es v\u00e1lido.")
         if recibido < total:
             return _volver_con_error(
                 "El efectivo recibido es menor que el total (%s)." % dinero(total)

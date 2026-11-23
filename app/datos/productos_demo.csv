@@ -1,0 +1,38 @@
+nombre,categoria,precio,costo,stock,stock_minimo
+Arroz Selecto Campo 1 lb,Granos y Cereales,38,30,85,20
+Arroz Premium 5 lb,Granos y Cereales,185,150,30,10
+Habichuelas Rojas 1 lb,Granos y Cereales,65,50,45,15
+Habichuelas Negras 1 lb,Granos y Cereales,60,46,25,10
+Aceite Crisol 16 oz,Aceites y Grasas,115,92,40,12
+Aceite El Gallo 32 oz,Aceites y Grasas,215,175,18,8
+Azúcar Crema 1 lb,Endulzantes,35,27,60,20
+Azúcar Refinada 2 lb,Endulzantes,75,58,35,12
+Salami Induveca Super Especial 1 lb,Embutidos y Carnes,145,115,22,8
+Salami Popular 1.5 lb,Embutidos y Carnes,160,128,15,6
+Huevos Blancos (Unidad),Lácteos y Huevos,9,6.5,180,60
+Cartón de Huevos (30 unid.),Lácteos y Huevos,240,195,12,5
+Leche Evaporada Carnation 315 g,Lácteos y Huevos,72,58,48,15
+Leche Entera Milex 1 Litro,Lácteos y Huevos,88,72,24,10
+Queso Amarillo Cheddar 1 lb,Lácteos y Huevos,230,185,10,4
+Mantequilla Manicera 225 g,Lácteos y Huevos,85,68,20,8
+Plátano Verde (Unidad),Víveres y Vegetales,25,17,90,30
+Guineo Verde (Unidad),Víveres y Vegetales,10,6,100,30
+Papa Criolla 1 lb,Víveres y Vegetales,35,24,50,15
+Cebolla Roja 1 lb,Víveres y Vegetales,55,40,30,10
+Ajo Importado 1 lb,Condimentos y Sazones,160,120,4,5
+Sopita Maggi (Caja 12 unid.),Condimentos y Sazones,95,74,36,10
+Sazón Completo Maggi 225 g,Condimentos y Sazones,80,62,25,8
+Pasta de Tomate Victorina 16 oz,Enlatados y Salsas,92,73,28,10
+Sardinas Paco Fish en Salsa 15 oz,Enlatados y Salsas,85,67,32,10
+Spaghetti Milano 400 g,Pastas,42,32,50,15
+Pan Sobao (Funda 8 unid.),Panadería,65,50,18,8
+Café Santo Domingo Molido 1/2 lb,Bebidas Calientes,145,118,26,10
+Refresco Country Club Frambuesa 2 L,Bebidas y Refrescos,80,62,30,12
+Refresco Coca-Cola 20 oz,Bebidas y Refrescos,45,34,48,15
+Agua Planeta Azul 500 ml,Bebidas y Refrescos,20,12,72,24
+Cerveza Presidente Normal 22 oz (Grande),Bebidas Alcohólicas,175,142,60,24
+Jugo Rica Naranja 1 Litro,Bebidas y Refrescos,90,72,20,8
+Detergente Ace Limón 500 g,Limpieza del Hogar,75,58,25,10
+Cloro Macier 1/2 Galón,Limpieza del Hogar,65,48,5,8
+Papel Higiénico Scott (4 Rollos),Cuidado Personal,110,86,6,8
+Jabón de Cuaba Hispano (Barra),Limpieza del Hogar,48,36,30,10

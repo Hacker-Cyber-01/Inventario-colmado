@@ -1,3 +1,4 @@
+import unicodedata
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from functools import wraps
@@ -56,3 +57,9 @@ def solo_admin(vista):
         return vista(*args, **kwargs)
 
     return envoltura
+
+
+def sin_acentos(texto):
+    """'Jos\u00e9' -> 'jose'. Sirve para buscar sin importar tildes ni mayusculas."""
+    normal = unicodedata.normalize("NFD", texto or "")
+    return "".join(c for c in normal if not unicodedata.combining(c)).lower()

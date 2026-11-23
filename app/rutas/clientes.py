@@ -20,11 +20,12 @@ from sqlalchemy import func
 from app import db
 from app.modelos.cliente import Cliente, PagoFiado
 from app.modelos.venta import Venta
-from app.utils import dinero, solo_admin
+from app.utils import dinero, sin_acentos, solo_admin
 
 bp = Blueprint("clientes", __name__, url_prefix="/clientes")
 
 CENTAVOS = Decimal("0.01")
+MONTO_MAXIMO = Decimal("99999999.99")  # lo maximo que cabe en Numeric(10, 2)
 
 
 def _deudas_por_cliente():
@@ -74,10 +75,11 @@ def index():
     texto = request.args.get("q", "").strip()
     solo_deuda = request.args.get("deuda") == "1"
 
-    consulta = Cliente.query.filter_by(activo=True)
+    clientes = Cliente.query.filter_by(activo=True).order_by(Cliente.nombre).all()
     if texto:
-        consulta = consulta.filter(Cliente.nombre.ilike(f"%{texto}%"))
-    clientes = consulta.order_by(Cliente.nombre).all()
+        # Se filtra en Python para que "jose" encuentre "Jos\u00e9" (SQL no ignora tildes)
+        buscado = sin_acentos(texto)
+        clientes = [c for c in clientes if buscado in sin_acentos(c.nombre)]
 
     deudas = _deudas_por_cliente()
     filas = [(c, deudas.get(c.id, Decimal("0"))) for c in clientes]
@@ -161,6 +163,11 @@ def abonar(cliente_id):
 
     # Decimal acepta textos como "NaN" o "Infinity": los rechazamos
     if not monto.is_finite():
+        flash("Escribe un monto válido.", "danger")
+        return destino
+
+    # Un monto absurdo como 1e999 haria fallar quantize() (y no cabe en la base)
+    if monto > MONTO_MAXIMO:
         flash("Escribe un monto válido.", "danger")
         return destino
 

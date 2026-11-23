@@ -1,4 +1,6 @@
+import csv
 import os
+from decimal import Decimal
 
 import click
 from flask import Flask
@@ -75,49 +77,44 @@ def registrar_comandos(app):
         # Los usuarios solo se crean si no existen. Si ya existen, sus claves
         # NO cambian aunque cambies las variables de entorno.
         if not Usuario.query.filter_by(usuario="admin").first():
-            admin = Usuario(nombre="Dueño del colmado", usuario="admin", rol="admin")
+            admin = Usuario(nombre="Due\u00f1o del colmado", usuario="admin", rol="admin")
             admin.poner_clave(clave_admin)
             db.session.add(admin)
 
         # Si la base es vieja, el nombre quedo sin la n con tilde: se corrige
         admin_existente = Usuario.query.filter_by(usuario="admin").first()
         if admin_existente and admin_existente.nombre == "Dueno del colmado":
-            admin_existente.nombre = "Dueño del colmado"
+            admin_existente.nombre = "Due\u00f1o del colmado"
 
         if not Usuario.query.filter_by(usuario="encargado").first():
             encargado = Usuario(nombre="Encargado de turno", usuario="encargado", rol="encargado")
             encargado.poner_clave(clave_encargado)
             db.session.add(encargado)
 
-        # Productos de demostracion
+        # Productos de demostracion: salen de app/datos/productos_demo.csv
+        # (la lista real de un colmado que preparo Jazmin). Para cambiarlos,
+        # edita ese archivo (se abre con Excel) y vuelve a correr init-db
+        # con la base vacia.
         if Producto.query.count() == 0:
-            demo = [
-                ("Arroz 5 lb", "Granos", 150, 120, 40, 10),
-                ("Habichuelas rojas 1 lb", "Granos", 70, 55, 25, 10),
-                ("Aceite 1 L", "Despensa", 210, 175, 4, 6),
-                ("Leche en polvo 400 g", "Lácteos", 340, 290, 12, 5),
-                ("Huevos (unidad)", "Despensa", 9, 7, 3, 30),
-                ("Refresco 2 L", "Bebidas", 95, 70, 18, 8),
-                ("Pan de agua", "Panadería", 6, 4, 60, 20),
-                ("Jabón de cuaba", "Limpieza", 35, 25, 2, 5),
-            ]
-            for nombre, categoria, precio, costo, stock, minimo in demo:
-                db.session.add(
-                    Producto(
-                        nombre=nombre,
-                        categoria=categoria,
-                        precio=precio,
-                        costo=costo,
-                        stock=stock,
-                        stock_minimo=minimo,
+            ruta_csv = os.path.join(os.path.dirname(__file__), "datos", "productos_demo.csv")
+            with open(ruta_csv, encoding="utf-8", newline="") as archivo:
+                for fila in csv.DictReader(archivo):
+                    db.session.add(
+                        Producto(
+                            nombre=fila["nombre"],
+                            categoria=fila["categoria"],
+                            precio=Decimal(fila["precio"]),
+                            costo=Decimal(fila["costo"]),
+                            stock=int(fila["stock"]),
+                            stock_minimo=int(fila["stock_minimo"]),
+                        )
                     )
-                )
 
         # Clientes de demostracion para probar el fiado
         if Cliente.query.count() == 0:
             for nombre, telefono in [
-                ("María Pérez", "809-555-0142"),
-                ("José Ramírez", "809-555-0177"),
+                ("Mar\u00eda P\u00e9rez", "809-555-0142"),
+                ("Jos\u00e9 Ram\u00edrez", "809-555-0177"),
                 ("Ana de la Cruz", "829-555-0199"),
             ]:
                 db.session.add(Cliente(nombre=nombre, telefono=telefono))
