@@ -16,7 +16,7 @@ from flask_login import login_required
 
 from app import db
 from app.modelos.producto import Producto
-from app.utils import solo_admin
+from app.utils import sin_acentos, solo_admin
 
 # url_prefix: todas las rutas de este archivo empiezan con /productos
 bp = Blueprint("productos", __name__, url_prefix="/productos")
@@ -72,13 +72,14 @@ def lista():
     solo_bajos = request.args.get("bajos") == "1"
 
     consulta = Producto.query.filter_by(activo=True)
-    if texto:
-        # ilike = buscar sin importar mayusculas/minusculas
-        consulta = consulta.filter(Producto.nombre.ilike(f"%{texto}%"))
     if solo_bajos:
         consulta = consulta.filter(Producto.stock <= Producto.stock_minimo)
 
     productos = consulta.order_by(Producto.nombre).all()
+    if texto:
+        # Se filtra en Python para que "cafe" encuentre "Caf\u00e9" (SQL no ignora tildes)
+        buscado = sin_acentos(texto)
+        productos = [p for p in productos if buscado in sin_acentos(p.nombre)]
     return render_template(
         "productos/lista.html", productos=productos, q=texto, solo_bajos=solo_bajos
     )
