@@ -2,34 +2,62 @@
 {% block titulo %}Venta registrada{% endblock %}
 
 {% block contenido %}
-<div class="mx-auto" style="max-width: 480px;">
-  <div class="text-center mb-4">
-    <div class="display-4">✅</div>
-    <h1 class="h3">¡Venta registrada!</h1>
-  </div>
-
-  <div class="card tarjeta-dato p-3 mb-3">
-    {% for d in venta.detalles %}
-      <div class="d-flex justify-content-between">
-        <span>{{ d.cantidad }} × {{ d.producto.nombre }}</span>
-        <span>{{ d.subtotal|dinero }}</span>
+<div class="venta-listo-wrap">
+  <div class="card tarjeta-dato figma-card p-4 mb-3">
+    <div class="text-center mb-4">
+      <div class="venta-check-circle mx-auto mb-3">
+        <i class="bi bi-check-lg"></i>
       </div>
-    {% endfor %}
-    <div class="d-flex justify-content-between border-top mt-2 pt-2 fs-5">
-      <strong>Total</strong><strong>{{ venta.total|dinero }}</strong>
+      <h1 class="h4 fw-bold mb-1">¡Venta registrada!</h1>
+      <p class="text-muted small mb-0">
+        {% if venta.es_fiado %}
+          La venta a fiado se guardó y el stock se actualizó.
+        {% else %}
+          El cobro en efectivo se guardó y el stock se actualizó.
+        {% endif %}
+      </p>
     </div>
-    {% if venta.es_fiado %}
-      <div class="mt-2 text-muted">Fiado a <strong>{{ venta.cliente.nombre }}</strong>.
-        Ahora debe {{ venta.cliente.deuda|dinero }}.</div>
-    {% else %}
-      <div class="d-flex justify-content-between mt-2"><span>Efectivo recibido</span><span>{{ venta.recibido|dinero }}</span></div>
-      <div class="d-flex justify-content-between"><span>Devuelta</span><strong>{{ venta.devuelta|dinero }}</strong></div>
-    {% endif %}
-  </div>
 
-  <div class="d-grid gap-2">
-    <a href="{{ url_for('ventas.index') }}" class="btn btn-colmado btn-lg">Hacer otra venta</a>
-    <a href="{{ url_for('inicio.index') }}" class="btn btn-outline-secondary">Volver al inicio</a>
+    <div class="pos-detalle-box p-3 mb-3">
+      {% for d in venta.detalles %}
+        <div class="d-flex justify-content-between align-items-center small py-1">
+          <span>{{ d.cantidad }} x {{ d.producto.nombre }}</span>
+          <span class="fw-medium">{{ d.subtotal|dinero }}</span>
+        </div>
+      {% endfor %}
+
+      <div class="d-flex justify-content-between align-items-center border-top mt-2 pt-2 fs-5">
+        <strong>Total</strong>
+        <strong class="venta-total-text">{{ venta.total|dinero }}</strong>
+      </div>
+
+      {% if venta.es_fiado %}
+        <div class="mt-3 pt-2 border-top small text-muted">
+          <div>Fiado a <strong class="text-dark">{{ venta.cliente.nombre }}</strong>.</div>
+          <div class="mt-1">Ahora debe <strong class="text-dark">{{ venta.cliente.deuda|dinero }}</strong>.</div>
+        </div>
+      {% else %}
+        <div class="mt-3 pt-2 border-top small">
+          <div class="d-flex justify-content-between py-1">
+            <span class="text-muted">Efectivo recibido</span>
+            <span class="fw-medium">{{ venta.recibido|dinero }}</span>
+          </div>
+          <div class="d-flex justify-content-between py-1">
+            <span class="text-muted">Devuelta</span>
+            <strong class="text-success">{{ venta.devuelta|dinero }}</strong>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="d-grid gap-2">
+      <a href="{{ url_for('ventas.index') }}" class="btn btn-colmado btn-lg">
+        Hacer otra venta
+      </a>
+      <a href="{{ url_for('inicio.index') }}" class="btn btn-outline-colmado">
+        Volver al inicio
+      </a>
+    </div>
   </div>
 </div>
 {% endblock %}
