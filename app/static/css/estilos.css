@@ -76,3 +76,756 @@ body {
   border-radius: 6px;
   font-size: 0.8rem;
 }
+/* Adaptación responsiva estilo Figma (celular, tablet y laptop) */
+.app-body {
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+  min-height: 100vh;
+}
+
+.app-body.has-bottom-nav {
+  padding-bottom: 84px;
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+/* Tablet */
+@media (min-width: 768px) {
+  .app-shell {
+    max-width: 760px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+/* Laptop / Escritorio */
+@media (min-width: 992px) {
+  .app-body.has-bottom-nav {
+    padding-bottom: 32px;
+  }
+
+  .app-shell {
+    max-width: 1120px;
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+}
+
+.top-header {
+  box-shadow: 0 2px 10px rgba(8, 127, 104, 0.14);
+  z-index: 1020;
+}
+
+.top-header-inner {
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+
+.brand-link:hover {
+  color: #ffffff;
+}
+
+.brand-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.18);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+}
+
+.desktop-nav-link {
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.94rem;
+  padding: 7px 14px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.desktop-nav-link:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.desktop-nav-link.active {
+  color: var(--color-colmado);
+  background-color: #ffffff;
+  font-weight: 700;
+}
+
+.user-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-pill {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.user-role {
+  opacity: 0.9;
+}
+
+.btn-salir {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+.btn-salir:hover {
+  background-color: #ffffff;
+  color: var(--color-colmado);
+  border-color: #ffffff;
+}
+
+.app-main {
+  padding-top: 20px;
+  padding-bottom: 16px;
+}
+
+.flash-card {
+  border-radius: 12px;
+  border: 1px solid var(--color-borde);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+/* Barra inferior estilo app de Figma en móvil y tablet */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: #ffffff;
+  border-top: 1px solid var(--color-borde);
+  box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+  z-index: 1030;
+}
+
+.bottom-nav-inner {
+  max-width: 760px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 6px 4px 8px;
+}
+
+.bottom-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-decoration: none;
+  color: #64748b;
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 4px 2px;
+  border-radius: 10px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.bottom-nav-item i {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.bottom-nav-item.active {
+  color: var(--color-colmado);
+  background-color: var(--color-colmado-suave);
+  font-weight: 700;
+}
+/* Estilos de tarjetas y lista estilo Figma para inicio */
+.home-greeting {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--color-texto);
+}
+
+@media (min-width: 992px) {
+  .home-greeting {
+    font-size: 1.7rem;
+  }
+}
+
+.home-subtitle {
+  font-size: 0.9rem;
+}
+
+.figma-card {
+  background-color: #ffffff;
+  border: 1px solid var(--color-borde);
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.metric-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #475569;
+}
+
+.metric-caption {
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.numero-grande {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--color-texto);
+}
+
+.btn-colmado {
+  background-color: var(--color-colmado);
+  border-color: var(--color-colmado);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+.btn-colmado:hover,
+.btn-colmado:focus {
+  background-color: var(--color-colmado-oscuro);
+  border-color: var(--color-colmado-oscuro);
+  color: #ffffff;
+}
+
+.btn-nueva-venta {
+  padding: 11px 16px;
+  font-size: 0.98rem;
+}
+
+.btn-outline-colmado {
+  color: var(--color-colmado);
+  border-color: var(--color-colmado);
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.btn-outline-colmado:hover {
+  background-color: var(--color-colmado-suave);
+  color: var(--color-colmado-oscuro);
+  border-color: var(--color-colmado);
+}
+
+.reponer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (min-width: 768px) {
+  .reponer-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+}
+
+.reponer-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-borde);
+  border-radius: 12px;
+  background-color: #ffffff;
+}
+
+.reponer-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--color-texto);
+}
+
+.reponer-sub {
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.badge-stock-bajo {
+  background-color: var(--color-alerta-fondo);
+  color: var(--color-alerta-texto);
+  font-weight: 600;
+  font-size: 0.78rem;
+  padding: 6px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Login e inventario estilo Figma */
+.login-wrapper {
+  min-height: calc(100vh - 140px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 0;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+}
+
+.login-logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background-color: var(--color-colmado-suave);
+  color: var(--color-colmado);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+
+.figma-input {
+  border-radius: 10px;
+  border-color: var(--color-borde);
+  padding: 9px 12px;
+}
+
+.figma-input:focus {
+  border-color: var(--color-colmado);
+  box-shadow: 0 0 0 0.2rem rgba(8, 127, 104, 0.15);
+}
+
+.inventario-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .inventario-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 992px) {
+  .inventario-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+}
+
+.producto-titulo {
+  font-size: 0.98rem;
+  color: var(--color-texto);
+}
+
+.producto-precio {
+  font-size: 0.98rem;
+  color: var(--color-colmado);
+}
+
+/* Estilos de Punto de venta y Clientes estilo Figma */
+.pos-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (min-width: 992px) {
+  .pos-layout {
+    display: grid;
+    grid-template-columns: 1.45fr 0.85fr;
+    align-items: start;
+    gap: 20px;
+  }
+}
+
+.pos-lista .list-group-item {
+  border: 1px solid var(--color-borde);
+  border-radius: 12px !important;
+  margin-bottom: 10px;
+  background-color: #ffffff;
+}
+
+.pos-total-monto {
+  font-size: 1.35rem;
+  color: var(--color-colmado);
+}
+
+.pos-step-box {
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.pos-detalle-box {
+  background-color: var(--color-fondo);
+  border: 1px solid var(--color-borde);
+  border-radius: 12px;
+}
+
+.clientes-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .clientes-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 992px) {
+  .clientes-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+}
+
+.cliente-nombre {
+  color: var(--color-texto);
+  font-size: 1rem;
+}
+
+.cliente-nombre:hover {
+  color: var(--color-colmado);
+}
+
+.badge-al-dia {
+  background-color: var(--color-colmado-suave);
+  color: var(--color-colmado-oscuro);
+  font-weight: 600;
+  font-size: 0.78rem;
+  padding: 6px 10px;
+  border-radius: 999px;
+}
+
+/* Formulario de producto y detalle de cliente estilo Figma */
+.form-page-wrap {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.detalle-historial-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 992px) {
+  .detalle-historial-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+}
+
+/* Confirmación de venta estilo Figma */
+.venta-listo-wrap {
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.venta-check-circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: var(--color-colmado-suave);
+  color: var(--color-colmado);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
+}
+
+.venta-total-text {
+  color: var(--color-colmado);
+}
+
+/* Cabecera blanca estilo Figma + ancho completo responsivo para PC, tablet y celular */
+.figma-topbar {
+  background-color: #ffffff;
+  color: var(--color-texto);
+  border-bottom: 1px solid var(--color-borde);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+
+.figma-topbar .brand-link {
+  color: var(--color-texto);
+  font-size: 1.15rem;
+}
+
+.figma-topbar .brand-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background-color: var(--color-colmado-suave);
+  color: var(--color-colmado);
+  font-size: 1.05rem;
+}
+
+.user-role-tag {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: #64748b;
+  background-color: var(--color-fondo);
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.btn-salir-figma {
+  color: #475569;
+  background-color: #ffffff;
+  border: 1px solid var(--color-borde);
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+.btn-salir-figma:hover {
+  color: var(--color-texto);
+  background-color: var(--color-fondo);
+}
+
+/* Celular */
+.app-shell {
+  width: 100%;
+  max-width: 100%;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+/* Tablet */
+@media (min-width: 768px) {
+  .app-shell {
+    max-width: 820px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+/* Laptop / PC */
+@media (min-width: 992px) {
+  .app-shell {
+    max-width: 1180px;
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  .app-body.has-bottom-nav {
+    padding-bottom: 84px;
+  }
+}
+
+.figma-bottom-nav .bottom-nav-inner {
+  max-width: 720px;
+}
+
+/* Evita que las tarjetas y botones se aprieten o se corten */
+.producto-item-card {
+  min-width: 0;
+}
+
+.producto-item-card .btn-sm {
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+/* Formularios centrados con ancho cómodo en PC */
+.form-page-wrap,
+.venta-listo-wrap {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* Barra superior estilo Figma con Salir en el extremo derecho */
+.figma-topbar {
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--color-borde);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  width: 100%;
+}
+
+.top-header-inner {
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .top-header-inner {
+    padding: 8px 24px;
+  }
+}
+
+@media (min-width: 992px) {
+  .top-header-inner {
+    padding: 8px 32px;
+  }
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.figma-topbar .brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-colmado);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.brand-hamburger {
+  color: var(--color-texto);
+  font-size: 1.4rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+}
+
+.user-role-inline {
+  font-size: 1.05rem;
+  font-weight: 400;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.header-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.btn-salir-extremo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background-color: var(--color-colmado-suave);
+  color: var(--color-colmado);
+  border: 1px solid rgba(8, 127, 104, 0.22);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-salir-extremo:hover {
+  background-color: var(--color-colmado);
+  color: #ffffff;
+  border-color: var(--color-colmado);
+}
+
+/* Botón hamburguesa interactivo y menú lateral estilo Figma */
+.brand-hamburger {
+  background: transparent;
+  border: none;
+  padding: 6px 8px;
+  border-radius: 10px;
+  color: var(--color-texto);
+  font-size: 1.5rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.brand-hamburger:hover,
+.brand-hamburger:focus {
+  background-color: var(--color-colmado-suave);
+  color: var(--color-colmado);
+  outline: none;
+}
+
+.figma-drawer {
+  max-width: 290px;
+  border-right: 1px solid var(--color-borde);
+}
+
+.drawer-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.drawer-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: #475569;
+  font-weight: 500;
+  font-size: 0.98rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.drawer-nav-item i {
+  font-size: 1.2rem;
+}
+
+.drawer-nav-item:hover {
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+}
+
+.drawer-nav-item.active {
+  background-color: var(--color-colmado-suave);
+  color: var(--color-colmado);
+  font-weight: 700;
+}
+
+/* Como ya no hay barra inferior, la barra del POS baja cómodamente al borde */
+.barra-venta {
+  bottom: 0.75rem;
+}
