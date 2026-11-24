@@ -3,71 +3,110 @@
 
 {% block contenido %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="h3 mb-0">Inventario</h1>
+  <div>
+    <h1 class="h4 fw-bold mb-0">Inventario</h1>
+    <div class="small text-muted">{{ productos|length }} producto{{ '' if productos|length == 1 else 's' }}</div>
+  </div>
+
   {% if current_user.es_admin %}
-    <a href="{{ url_for('productos.nuevo') }}" class="btn btn-colmado">+ Nuevo producto</a>
+    <a href="{{ url_for('productos.nuevo') }}" class="btn btn-colmado">
+      <i class="bi bi-plus-lg me-1"></i>+ Nuevo
+    </a>
   {% endif %}
 </div>
 
 <!-- Buscador: manda ?q=texto&bajos=1 por la URL (metodo GET) -->
-<form method="get" class="row g-2 mb-3">
-  <div class="col-12 col-md-6">
-    <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Buscar producto...">
-  </div>
-  <div class="col-6 col-md-3 d-flex align-items-center">
-    <div class="form-check">
-      <input class="form-check-input" type="checkbox" name="bajos" value="1" id="bajos" {{ 'checked' if solo_bajos }}>
-      <label class="form-check-label" for="bajos">Solo stock bajo</label>
+<form method="get" class="card tarjeta-dato figma-card mb-3">
+  <div class="card-body p-3">
+    <div class="row g-2 align-items-center">
+      <div class="col-12 col-md-6">
+        <input
+          type="search"
+          name="q"
+          value="{{ q }}"
+          class="form-control figma-input"
+          placeholder="Buscar producto..."
+        >
+      </div>
+
+      <div class="col-6 col-md-3 d-flex align-items-center">
+        <div class="form-check mb-0">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            name="bajos"
+            value="1"
+            id="bajos"
+            {% if solo_bajos %}checked{% endif %}
+          >
+          <label class="form-check-label small fw-medium" for="bajos">Solo stock bajo</label>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-3">
+        <button class="btn btn-outline-colmado w-100" type="submit">Buscar</button>
+      </div>
     </div>
-  </div>
-  <div class="col-6 col-md-3">
-    <button class="btn btn-outline-secondary w-100" type="submit">Buscar</button>
   </div>
 </form>
 
-<div class="card tarjeta-dato">
-  <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0">
-      <thead class="table-light">
-        <tr>
-          <th>Producto</th>
-          <th>Categoría</th>
-          <th class="text-end">Precio</th>
-          <th class="text-end">Stock</th>
-          {% if current_user.es_admin %}<th class="text-end">Acciones</th>{% endif %}
-        </tr>
-      </thead>
-      <tbody>
-        {% for p in productos %}
-        <tr>
-          <td class="fw-semibold">{{ p.nombre }}</td>
-          <td>{{ p.categoria }}</td>
-          <td class="text-end">RD$ {{ '{:,.2f}'.format(p.precio) }}</td>
-          <td class="text-end">
-            {% if p.stock_bajo %}
-              <span class="badge text-bg-danger">{{ p.stock }} · bajo</span>
-            {% else %}
-              {{ p.stock }}
-            {% endif %}
-          </td>
-          {% if current_user.es_admin %}
-          <td class="text-end text-nowrap">
-            <a href="{{ url_for('productos.editar', producto_id=p.id) }}" class="btn btn-sm btn-outline-primary">Editar</a>
-            <!-- Eliminar usa POST (no un enlace) para que nadie borre algo por accidente -->
-            <form method="post" action="{{ url_for('productos.eliminar', producto_id=p.id) }}"
-                  class="d-inline" onsubmit="return confirm('¿Eliminar {{ p.nombre }}?');">
-              <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
-            </form>
-          </td>
-          {% endif %}
-        </tr>
-        {% else %}
-        <tr>
-          <td colspan="5" class="text-center text-muted py-4">No hay productos que mostrar.</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+{% if not current_user.es_admin %}
+  <div class="alert alert-info figma-card py-2 px-3 small mb-3" role="alert">
+    Puedes consultar el inventario. Solo el dueño puede crear, editar o eliminar productos.
   </div>
-</div>
+{% endif %}
+
+{% if productos %}
+  <div class="inventario-grid">
+    {% for p in productos %}
+      <div class="card tarjeta-dato figma-card producto-item-card">
+        <div class="card-body p-3 d-flex flex-column justify-content-between gap-2">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <div class="fw-bold producto-titulo">{{ p.nombre }}</div>
+              <div class="small text-muted">{{ p.categoria }}</div>
+            </div>
+            <div class="text-end text-nowrap">
+              <div class="fw-bold producto-precio">RD$ {{ '{:,.2f}'.format(p.precio) }}</div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center gap-2 pt-1 border-top">
+            <div>
+              {% if p.stock_bajo %}
+                <span class="badge badge-stock-bajo">Stock bajo · {{ p.stock }}</span>
+              {% else %}
+                <span class="small text-muted fw-medium">Stock: {{ p.stock }}</span>
+              {% endif %}
+            </div>
+
+            {% if current_user.es_admin %}
+              <div class="d-flex align-items-center gap-2">
+                <a
+                  href="{{ url_for('productos.editar', producto_id=p.id) }}"
+                  class="btn btn-sm btn-outline-secondary"
+                >Editar</a>
+
+                <form
+                  method="post"
+                  action="{{ url_for('productos.eliminar', producto_id=p.id) }}"
+                  class="d-inline"
+                  onsubmit="return confirm('¿Eliminar {{ p.nombre }}?');"
+                >
+                  <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
+                </form>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card tarjeta-dato figma-card">
+    <div class="card-body text-center text-muted py-4">
+      No hay productos que mostrar.
+    </div>
+  </div>
+{% endif %}
 {% endblock %}
