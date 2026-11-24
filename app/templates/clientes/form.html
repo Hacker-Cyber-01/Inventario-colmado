@@ -6,30 +6,61 @@
 {% set v = datos or cliente %}
 
 {% block contenido %}
-<h1 class="h3 mb-3">{{ 'Editar cliente' if cliente else 'Nuevo cliente' }}</h1>
+<div class="form-page-wrap">
+  <div class="mb-3">
+    <a
+      href="{{ url_for('clientes.detalle', cliente_id=cliente.id) if cliente else url_for('clientes.index') }}"
+      class="text-decoration-none small text-muted d-inline-flex align-items-center gap-1 mb-2"
+    >
+      <i class="bi bi-arrow-left"></i> Volver
+    </a>
+    <h1 class="h4 fw-bold mb-1">{{ 'Editar cliente' if cliente else 'Nuevo cliente' }}</h1>
+    <p class="small text-muted mb-0">
+      {{ 'Actualiza los datos del cliente para el registro de fiado.' if cliente else 'Agrega un cliente para llevar su cuenta de fiado.' }}
+    </p>
+  </div>
 
-<div class="card tarjeta-dato">
-  <div class="card-body">
-    <form method="post">
-      <div class="row g-3">
-        <div class="col-12 col-md-7">
-          <label for="nombre" class="form-label">Nombre</label>
-          <input type="text" class="form-control" id="nombre" name="nombre" maxlength="100"
-                 value="{{ v.nombre if v else '' }}" required>
-        </div>
-        <div class="col-12 col-md-5">
-          <label for="telefono" class="form-label">Teléfono (opcional)</label>
-          <input type="tel" class="form-control" id="telefono" name="telefono" maxlength="20"
-                 value="{{ (v.telefono or '') if v else '' }}" placeholder="809-555-0000">
-        </div>
-      </div>
+  <div class="card tarjeta-dato figma-card">
+    <div class="card-body p-4">
+      <form method="post">
+        <div class="row g-3">
+          <div class="col-12 col-md-7">
+            <label for="nombre" class="form-label fw-medium">Nombre</label>
+            <input
+              type="text"
+              class="form-control figma-input"
+              id="nombre"
+              name="nombre"
+              maxlength="100"
+              placeholder="Ej. María Pérez"
+              value="{{ v.nombre if v else '' }}"
+              required
+            >
+          </div>
 
-      <div class="mt-4 d-flex gap-2">
-        <button type="submit" class="btn btn-colmado">Guardar</button>
-        <a href="{{ url_for('clientes.detalle', cliente_id=cliente.id) if cliente else url_for('clientes.index') }}"
-           class="btn btn-outline-secondary">Cancelar</a>
-      </div>
-    </form>
+          <div class="col-12 col-md-5">
+            <label for="telefono" class="form-label fw-medium">Teléfono (opcional)</label>
+            <input
+              type="tel"
+              class="form-control figma-input"
+              id="telefono"
+              name="telefono"
+              maxlength="20"
+              value="{{ (v.telefono or '') if v else '' }}"
+              placeholder="809-555-0000"
+            >
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex flex-column flex-sm-row gap-2">
+          <button type="submit" class="btn btn-colmado px-4 py-2">Guardar</button>
+          <a
+            href="{{ url_for('clientes.detalle', cliente_id=cliente.id) if cliente else url_for('clientes.index') }}"
+            class="btn btn-outline-secondary px-4 py-2"
+          >Cancelar</a>
+        </div>
+      </form>
+    </div>
   </div>
 </div>
 {% endblock %}
