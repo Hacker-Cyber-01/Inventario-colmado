@@ -6,50 +6,112 @@
 {% set v = datos or producto %}
 
 {% block contenido %}
-<h1 class="h3 mb-3">{{ 'Editar producto' if producto else 'Nuevo producto' }}</h1>
+<div class="form-page-wrap">
+  <div class="mb-3">
+    <a href="{{ url_for('productos.lista') }}" class="text-decoration-none small text-muted d-inline-flex align-items-center gap-1 mb-2">
+      <i class="bi bi-arrow-left"></i> Volver al inventario
+    </a>
+    <h1 class="h4 fw-bold mb-1">{{ 'Editar producto' if producto else 'Nuevo producto' }}</h1>
+    <p class="small text-muted mb-0">
+      {{ 'Actualiza los datos del producto.' if producto else 'Completa los datos del producto.' }}
+    </p>
+  </div>
 
-<div class="card tarjeta-dato">
-  <div class="card-body">
-    <form method="post">
-      <div class="row g-3">
-        <div class="col-12 col-md-8">
-          <label for="nombre" class="form-label">Nombre</label>
-          <input type="text" class="form-control" id="nombre" name="nombre"
-                 value="{{ v.nombre if v else '' }}" required>
-        </div>
-        <div class="col-12 col-md-4">
-          <label for="categoria" class="form-label">Categoría</label>
-          <input type="text" class="form-control" id="categoria" name="categoria"
-                 value="{{ v.categoria if v else '' }}" placeholder="Ej: Bebidas">
+  <div class="card tarjeta-dato figma-card">
+    <div class="card-body p-4">
+      <form method="post">
+        <div class="row g-3">
+          <div class="col-12 col-md-8">
+            <label for="nombre" class="form-label fw-medium">Nombre</label>
+            <input
+              type="text"
+              class="form-control figma-input"
+              id="nombre"
+              name="nombre"
+              placeholder="Ej. Café 1 lb"
+              value="{{ v.nombre if v else '' }}"
+              required
+            >
+          </div>
+
+          <div class="col-12 col-md-4">
+            <label for="categoria" class="form-label fw-medium">Categoría</label>
+            <input
+              type="text"
+              class="form-control figma-input"
+              id="categoria"
+              name="categoria"
+              value="{{ v.categoria if v else '' }}"
+              placeholder="Ej. Bebidas"
+            >
+          </div>
+
+          <div class="col-6 col-md-6">
+            <label for="precio" class="form-label fw-medium">Precio de venta (RD$)</label>
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              class="form-control figma-input"
+              id="precio"
+              name="precio"
+              placeholder="0.00"
+              value="{{ v.precio if v else '' }}"
+              required
+            >
+          </div>
+
+          <div class="col-6 col-md-6">
+            <label for="costo" class="form-label fw-medium">Costo (RD$)</label>
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              class="form-control figma-input"
+              id="costo"
+              name="costo"
+              placeholder="0.00"
+              value="{{ v.costo if v else '' }}"
+              required
+            >
+          </div>
+
+          <div class="col-6 col-md-6">
+            <label for="stock" class="form-label fw-medium">Cantidad en stock</label>
+            <input
+              type="number"
+              step="1"
+              min="0"
+              class="form-control figma-input"
+              id="stock"
+              name="stock"
+              value="{{ v.stock if v else 0 }}"
+              required
+            >
+          </div>
+
+          <div class="col-6 col-md-6">
+            <label for="stock_minimo" class="form-label fw-medium">Avisar cuando queden</label>
+            <input
+              type="number"
+              step="1"
+              min="0"
+              class="form-control figma-input"
+              id="stock_minimo"
+              name="stock_minimo"
+              value="{{ v.stock_minimo if v else 5 }}"
+              required
+            >
+            <div class="form-text small">Se marcará como bajo al llegar a esta cantidad o menos.</div>
+          </div>
         </div>
 
-        <div class="col-6 col-md-3">
-          <label for="precio" class="form-label">Precio de venta (RD$)</label>
-          <input type="number" step="0.01" min="0" class="form-control" id="precio" name="precio"
-                 value="{{ v.precio if v else '' }}" required>
+        <div class="mt-4 d-flex flex-column flex-sm-row gap-2">
+          <button type="submit" class="btn btn-colmado px-4 py-2">Guardar</button>
+          <a href="{{ url_for('productos.lista') }}" class="btn btn-outline-secondary px-4 py-2">Cancelar</a>
         </div>
-        <div class="col-6 col-md-3">
-          <label for="costo" class="form-label">Costo (RD$)</label>
-          <input type="number" step="0.01" min="0" class="form-control" id="costo" name="costo"
-                 value="{{ v.costo if v else '' }}" required>
-        </div>
-        <div class="col-6 col-md-3">
-          <label for="stock" class="form-label">Cantidad en stock</label>
-          <input type="number" step="1" min="0" class="form-control" id="stock" name="stock"
-                 value="{{ v.stock if v else 0 }}" required>
-        </div>
-        <div class="col-6 col-md-3">
-          <label for="stock_minimo" class="form-label">Avisar cuando queden</label>
-          <input type="number" step="1" min="0" class="form-control" id="stock_minimo" name="stock_minimo"
-                 value="{{ v.stock_minimo if v else 5 }}" required>
-        </div>
-      </div>
-
-      <div class="mt-4 d-flex gap-2">
-        <button type="submit" class="btn btn-colmado">Guardar</button>
-        <a href="{{ url_for('productos.lista') }}" class="btn btn-outline-secondary">Cancelar</a>
-      </div>
-    </form>
+      </form>
+    </div>
   </div>
 </div>
 {% endblock %}
