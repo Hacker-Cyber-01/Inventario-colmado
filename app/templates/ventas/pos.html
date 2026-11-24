@@ -14,242 +14,170 @@
   <input type="hidden" name="recibido" id="f-recibido">
 </form>
 
-<!-- ============ PASO 1: elegir productos ============ -->
+<!-- =================== PASO 1: elegir productos =================== -->
 <section id="paso-productos">
-  <h1 class="h3 mb-3">Nueva venta</h1>
-  <input type="search" id="buscar-producto" class="form-control mb-3" placeholder="Buscar producto...">
-
-  <div id="lista-productos" class="list-group mb-3"></div>
-  <p id="sin-productos" class="text-muted d-none">No hay productos que coincidan.</p>
-
-  <div class="barra-venta card tarjeta-dato p-3">
-    <div class="d-flex justify-content-between mb-2">
-      <span id="resumen-cantidad" class="text-muted">0 productos</span>
-      <strong id="resumen-total" class="fs-5">RD$0</strong>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h1 class="h4 fw-bold mb-0">Punto de venta</h1>
+      <div class="small text-muted">Agrega productos para cobrar en efectivo o fiado</div>
     </div>
-    <div class="row g-2">
-      <div class="col-6"><button type="button" id="btn-efectivo" class="btn btn-colmado w-100" disabled>Cobrar en efectivo</button></div>
-      <div class="col-6"><button type="button" id="btn-fiado" class="btn btn-outline-dark w-100" disabled>Fiado</button></div>
+  </div>
+
+  <div class="pos-layout">
+    <div class="pos-catalogo">
+      <div class="card tarjeta-dato figma-card mb-3">
+        <div class="card-body p-3">
+          <input
+            type="search"
+            id="buscar-producto"
+            class="form-control figma-input"
+            placeholder="Buscar producto..."
+          >
+        </div>
+      </div>
+
+      <div id="lista-productos" class="list-group pos-lista mb-3"></div>
+      <p id="sin-productos" class="text-muted text-center py-3 d-none">No hay productos que coincidan.</p>
+    </div>
+
+    <div class="pos-resumen-wrap">
+      <div class="barra-venta card tarjeta-dato figma-card p-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span id="resumen-cantidad" class="text-muted small fw-medium">0 productos</span>
+          <strong id="resumen-total" class="pos-total-monto">RD$0</strong>
+        </div>
+        <div class="row g-2">
+          <div class="col-6">
+            <button type="button" id="btn-efectivo" class="btn btn-colmado w-100 py-2" disabled>
+              Cobrar en efectivo
+            </button>
+          </div>
+          <div class="col-6">
+            <button type="button" id="btn-fiado" class="btn btn-outline-colmado w-100 py-2" disabled>
+              Fiado
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- ============ PASO 2: cobrar en efectivo ============ -->
+<!-- =================== PASO 2: cobrar en efectivo =================== -->
 <section id="paso-efectivo" class="d-none">
-  <button type="button" class="btn btn-link px-0 volver">&larr; Volver</button>
-  <h1 class="h3 mb-3">Cobrar en efectivo</h1>
-  <div class="card tarjeta-dato p-3 mb-3">
-    <div id="detalle-efectivo" class="mb-2"></div>
-    <div class="d-flex justify-content-between border-top pt-2">
-      <strong>Total</strong><strong id="total-efectivo"></strong>
+  <div class="pos-step-box">
+    <button type="button" class="btn btn-link text-decoration-none px-0 mb-2 volver">
+      <i class="bi bi-arrow-left me-1"></i>Volver
+    </button>
+
+    <div class="card tarjeta-dato figma-card p-4">
+      <h1 class="h5 fw-bold mb-3">Cobrar en efectivo</h1>
+
+      <div class="pos-detalle-box p-3 mb-3">
+        <div id="detalle-efectivo" class="mb-2"></div>
+        <div class="d-flex justify-content-between align-items-center border-top pt-2">
+          <strong>Total a cobrar</strong>
+          <strong id="total-efectivo" class="fs-5 text-success"></strong>
+        </div>
+      </div>
+
+      <label for="recibido" class="form-label fw-medium">Efectivo recibido</label>
+      <input
+        type="number"
+        id="recibido"
+        class="form-control form-control-lg figma-input mb-3"
+        min="0"
+        step="0.01"
+        inputmode="decimal"
+        placeholder="0.00"
+      >
+
+      <div class="d-flex justify-content-between align-items-center fs-5 mb-4">
+        <span>Devuelta</span>
+        <strong id="devuelta">RD$0</strong>
+      </div>
+
+      <button type="button" id="confirmar-efectivo" class="btn btn-colmado btn-lg w-100" disabled>
+        Confirmar cobro
+      </button>
     </div>
   </div>
-  <label for="recibido" class="form-label">Efectivo recibido</label>
-  <input type="number" id="recibido" class="form-control form-control-lg mb-2" min="0" step="0.01" inputmode="decimal">
-  <div class="d-flex justify-content-between fs-5 mb-3">
-    <span>Devuelta</span><strong id="devuelta">RD$0</strong>
-  </div>
-  <button type="button" id="confirmar-efectivo" class="btn btn-colmado btn-lg w-100" disabled>Confirmar cobro</button>
 </section>
 
-<!-- ============ PASO 3: fiado ============ -->
+<!-- =================== PASO 3: fiado =================== -->
 <section id="paso-fiado" class="d-none">
-  <button type="button" class="btn btn-link px-0 volver">&larr; Volver</button>
-  <h1 class="h3 mb-3">Fiar la venta</h1>
-  <input type="search" id="buscar-cliente" class="form-control mb-3" placeholder="Buscar cliente...">
-  <div id="lista-clientes" class="list-group mb-3"></div>
-  <p id="sin-clientes" class="text-muted d-none">No hay clientes que coincidan.</p>
+  <div class="pos-step-box">
+    <button type="button" class="btn btn-link text-decoration-none px-0 mb-2 volver">
+      <i class="bi bi-arrow-left me-1"></i>Volver
+    </button>
 
-  <div id="resumen-fiado" class="card tarjeta-dato p-3 mb-3 d-none">
-    <div class="d-flex justify-content-between"><span>Esta venta</span><strong id="fiado-venta"></strong></div>
-    <div class="d-flex justify-content-between"><span>Quedara debiendo</span><strong id="fiado-quedara"></strong></div>
+    <div class="card tarjeta-dato figma-card p-4">
+      <h1 class="h5 fw-bold mb-3">Fiar la venta</h1>
+
+      <input
+        type="search"
+        id="buscar-cliente"
+        class="form-control figma-input mb-3"
+        placeholder="Buscar cliente..."
+      >
+
+      <div id="lista-clientes" class="list-group mb-3"></div>
+      <p id="sin-clientes" class="text-muted text-center py-2 d-none">No hay clientes que coincidan.</p>
+
+      <div id="resumen-fiado" class="pos-detalle-box p-3 mb-3 d-none">
+        <div class="d-flex justify-content-between mb-1">
+          <span>Esta venta</span>
+          <strong id="fiado-venta"></strong>
+        </div>
+        <div class="d-flex justify-content-between">
+          <span>Quedara debiendo</span>
+          <strong id="fiado-quedara"></strong>
+        </div>
+      </div>
+
+      <button type="button" id="confirmar-fiado" class="btn btn-colmado btn-lg w-100" disabled>
+        Fiar
+      </button>
+    </div>
   </div>
-  <button type="button" id="confirmar-fiado" class="btn btn-colmado btn-lg w-100" disabled>Fiar</button>
 </section>
 
 <style>
-  .barra-venta { position: sticky; bottom: 0.5rem; }
-  .paso-cantidad { min-width: 2rem; text-align: center; }
-  /* Botones + y - mas grandes, comodos para el dedo */
-  #lista-productos .btn-sm { width: 2.5rem; height: 2.5rem; font-size: 1.25rem; line-height: 1; padding: 0; }
-  #lista-clientes .active { background-color: var(--color-colmado); border-color: var(--color-colmado); }
-</style>
-
-<script>
-(function () {
-  var productos = JSON.parse(document.getElementById("datos-productos").textContent);
-  var clientes = JSON.parse(document.getElementById("datos-clientes").textContent);
-  var carrito = {};      // {id_producto: cantidad}
-  var clienteElegido = null;
-
-  function $(id) { return document.getElementById(id); }
-  function dinero(n) {
-    return "RD$" + Number(n).toLocaleString("en-US", {minimumFractionDigits: (n % 1 ? 2 : 0), maximumFractionDigits: 2});
-  }
-  function quitarAcentos(t) { return t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
-  function porId(id) { return productos.find(function (p) { return p.id === id; }); }
-
-  function totales() {
-    var cant = 0, total = 0;
-    Object.keys(carrito).forEach(function (k) {
-      cant += carrito[k]; total += carrito[k] * porId(Number(k)).precio;
-    });
-    return {cant: cant, total: Math.round(total * 100) / 100};
+  .barra-venta {
+    position: sticky;
+    bottom: 5.2rem;
+    z-index: 20;
   }
 
-  function mostrar(paso) {
-    ["paso-productos", "paso-efectivo", "paso-fiado"].forEach(function (id) {
-      $(id).classList.toggle("d-none", id !== paso);
-    });
-    window.scrollTo(0, 0);
-  }
-
-  // ---------- Paso 1 ----------
-  function pintarProductos() {
-    var q = quitarAcentos($("buscar-producto").value.trim());
-    var lista = $("lista-productos");
-    lista.textContent = "";
-    var visibles = 0;
-    productos.forEach(function (p) {
-      if (q && quitarAcentos(p.nombre).indexOf(q) === -1) return;
-      visibles++;
-      var cant = carrito[p.id] || 0;
-      var fila = document.createElement("div");
-      fila.className = "list-group-item d-flex align-items-center justify-content-between gap-2";
-      var info = document.createElement("div");
-      var n = document.createElement("div"); n.className = "fw-semibold"; n.textContent = p.nombre;
-      var s = document.createElement("small"); s.className = "text-muted";
-      s.textContent = dinero(p.precio) + " · quedan " + p.stock;
-      info.appendChild(n); info.appendChild(s);
-
-      var ctl = document.createElement("div"); ctl.className = "d-flex align-items-center gap-2";
-      var menos = document.createElement("button"); menos.type = "button";
-      menos.className = "btn btn-outline-secondary btn-sm"; menos.textContent = "−";
-      menos.disabled = cant === 0;
-      menos.addEventListener("click", function () { cambiar(p.id, -1); });
-      var num = document.createElement("span"); num.className = "paso-cantidad fw-bold"; num.textContent = cant;
-      var mas = document.createElement("button"); mas.type = "button";
-      mas.className = "btn btn-colmado btn-sm"; mas.textContent = "+";
-      mas.disabled = cant >= p.stock;
-      mas.addEventListener("click", function () { cambiar(p.id, 1); });
-      ctl.appendChild(menos); ctl.appendChild(num); ctl.appendChild(mas);
-
-      fila.appendChild(info); fila.appendChild(ctl);
-      lista.appendChild(fila);
-    });
-    $("sin-productos").classList.toggle("d-none", visibles > 0);
-  }
-
-  function cambiar(id, delta) {
-    var nueva = (carrito[id] || 0) + delta;
-    var p = porId(id);
-    if (nueva <= 0) delete carrito[id];
-    else if (nueva <= p.stock) carrito[id] = nueva;
-    actualizarResumen(); pintarProductos();
-  }
-
-  function actualizarResumen() {
-    var t = totales();
-    $("resumen-cantidad").textContent = t.cant + (t.cant === 1 ? " producto" : " productos");
-    $("resumen-total").textContent = dinero(t.total);
-    $("btn-efectivo").disabled = t.cant === 0;
-    $("btn-fiado").disabled = t.cant === 0;
-  }
-
-  // ---------- Paso 2 ----------
-  function pintarDetalle(contenedor) {
-    contenedor.textContent = "";
-    Object.keys(carrito).forEach(function (k) {
-      var p = porId(Number(k));
-      var f = document.createElement("div"); f.className = "d-flex justify-content-between";
-      var a = document.createElement("span"); a.textContent = carrito[k] + " × " + p.nombre;
-      var b = document.createElement("span"); b.textContent = dinero(carrito[k] * p.precio);
-      f.appendChild(a); f.appendChild(b); contenedor.appendChild(f);
-    });
-  }
-
-  function calcularDevuelta() {
-    var total = totales().total;
-    var rec = parseFloat($("recibido").value);
-    if (isNaN(rec) || rec < total) {
-      $("devuelta").textContent = "—";
-      $("confirmar-efectivo").disabled = true;
-    } else {
-      $("devuelta").textContent = dinero(Math.round((rec - total) * 100) / 100);
-      $("confirmar-efectivo").disabled = false;
+  @media (min-width: 992px) {
+    .barra-venta {
+      position: sticky;
+      top: 5.2rem;
+      bottom: auto;
     }
   }
 
-  $("btn-efectivo").addEventListener("click", function () {
-    pintarDetalle($("detalle-efectivo"));
-    $("total-efectivo").textContent = dinero(totales().total);
-    $("recibido").value = "";
-    calcularDevuelta();
-    mostrar("paso-efectivo");
-    $("recibido").focus();
-  });
-  $("recibido").addEventListener("input", calcularDevuelta);
-
-  function enviar(metodo) {
-    var items = Object.keys(carrito).map(function (k) { return {id: Number(k), cantidad: carrito[k]}; });
-    $("f-carrito").value = JSON.stringify(items);
-    $("f-metodo").value = metodo;
-    $("f-cliente").value = clienteElegido === null ? "" : clienteElegido;
-    $("f-recibido").value = metodo === "efectivo" ? $("recibido").value : "";
-    $("form-venta").submit();
-  }
-  $("confirmar-efectivo").addEventListener("click", function () { enviar("efectivo"); });
-
-  // ---------- Paso 3 ----------
-  function pintarClientes() {
-    var q = quitarAcentos($("buscar-cliente").value.trim());
-    var lista = $("lista-clientes");
-    lista.textContent = "";
-    var visibles = 0;
-    clientes.forEach(function (c) {
-      if (q && quitarAcentos(c.nombre).indexOf(q) === -1) return;
-      visibles++;
-      var b = document.createElement("button"); b.type = "button";
-      b.className = "list-group-item list-group-item-action d-flex justify-content-between" +
-                    (c.id === clienteElegido ? " active" : "");
-      var n = document.createElement("span"); n.textContent = c.nombre;
-      var d = document.createElement("small"); d.textContent = c.deuda > 0 ? "Debe " + dinero(c.deuda) : "Sin deuda";
-      b.appendChild(n); b.appendChild(d);
-      b.addEventListener("click", function () { clienteElegido = c.id; pintarClientes(); resumenFiado(); });
-      lista.appendChild(b);
-    });
-    $("sin-clientes").classList.toggle("d-none", visibles > 0);
+  .paso-cantidad {
+    min-width: 2rem;
+    text-align: center;
+    font-weight: 600;
   }
 
-  function resumenFiado() {
-    var c = clientes.find(function (x) { return x.id === clienteElegido; });
-    $("resumen-fiado").classList.toggle("d-none", !c);
-    $("confirmar-fiado").disabled = !c;
-    if (!c) { $("confirmar-fiado").textContent = "Fiar"; return; }
-    var total = totales().total;
-    $("fiado-venta").textContent = dinero(total);
-    $("fiado-quedara").textContent = dinero(Math.round((c.deuda + total) * 100) / 100);
-    $("confirmar-fiado").textContent = "Fiar " + dinero(total) + " a " + c.nombre;
+  /* Botones + y - mas grandes, comodos para el dedo */
+  #lista-productos .btn-sm {
+    width: 2.35rem;
+    height: 2.35rem;
+    font-size: 1.15rem;
+    line-height: 1;
+    padding: 0;
+    border-radius: 8px;
+    font-weight: 700;
   }
 
-  $("btn-fiado").addEventListener("click", function () {
-    clienteElegido = null; $("buscar-cliente").value = "";
-    pintarClientes(); resumenFiado(); mostrar("paso-fiado");
-  });
-  $("buscar-cliente").addEventListener("input", pintarClientes);
-  $("confirmar-fiado").addEventListener("click", function () { enviar("fiado"); });
-
-  // ---------- Comunes ----------
-  Array.prototype.forEach.call(document.querySelectorAll(".volver"), function (b) {
-    b.addEventListener("click", function () { mostrar("paso-productos"); });
-  });
-  $("buscar-producto").addEventListener("input", pintarProductos);
-  // Enter dentro de un buscador no debe hacer nada raro
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Enter" && e.target.tagName === "INPUT") e.preventDefault();
-  });
-
-  pintarProductos(); actualizarResumen();
-})();
-</script>
+  #lista-clientes .active {
+    background-color: var(--color-colmado);
+    border-color: var(--color-colmado);
+    color: #ffffff;
+  }
+</style>
 {% endblock %}
