@@ -38,9 +38,10 @@ def create_app():
         app.register_blueprint(modulo.bp)
 
     # Filtro para las plantillas: {{ producto.precio|dinero }}  ->  RD$150
-    from app.utils import dinero
+    from app.utils import dinero, enlace_cobro
 
     app.jinja_env.filters["dinero"] = dinero
+    app.jinja_env.globals["enlace_cobro"] = enlace_cobro  # cobro por WhatsApp
 
     registrar_comandos(app)
     return app

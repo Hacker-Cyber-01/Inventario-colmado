@@ -1,4 +1,5 @@
 import unicodedata
+from urllib.parse import quote
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from functools import wraps
@@ -63,3 +64,30 @@ def sin_acentos(texto):
     """'Jos\u00e9' -> 'jose'. Sirve para buscar sin importar tildes ni mayusculas."""
     normal = unicodedata.normalize("NFD", texto or "")
     return "".join(c for c in normal if not unicodedata.combining(c)).lower()
+
+
+# Codigos de area de Republica Dominicana
+AREAS_RD = ("809", "829", "849")
+
+
+def enlace_cobro(nombre, telefono, deuda):
+    """Arma el enlace de WhatsApp para cobrarle a un cliente. FUNCION NOVEDOSA.
+
+    Devuelve algo como  https://wa.me/18095550142?text=Hola%20Maria...
+    Al abrirlo, WhatsApp ya trae el mensaje escrito; solo hay que enviarlo.
+
+    Devuelve None si el telefono no sirve (vacio o con formato raro).
+    Acepta 809-555-0142, (809) 555 0142, 8095550142, +1 809 555 0142...
+    """
+    digitos = "".join(c for c in (telefono or "") if c.isdigit())
+    if len(digitos) == 10:
+        digitos = "1" + digitos  # WhatsApp necesita el codigo de pais (1)
+    if len(digitos) != 11 or not digitos.startswith("1") or digitos[1:4] not in AREAS_RD:
+        return None
+
+    primer_nombre = (nombre or "").split(" ")[0]
+    mensaje = (
+        "Hola %s, te saludamos de Mi Colmado. Tu balance pendiente es de %s. "
+        "Cuando puedas pasar a abonar, te lo agradecemos. \u00a1Gracias!"
+    ) % (primer_nombre, dinero(deuda))
+    return "https://wa.me/%s?text=%s" % (digitos, quote(mensaje))
