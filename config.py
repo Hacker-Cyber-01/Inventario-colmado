@@ -14,9 +14,14 @@ def _url_base_datos():
         "DATABASE_URL",
         "sqlite:///" + os.path.join(BASE_DIR, "colmado.db"),
     )
-    # Algunos hostings entregan "postgres://" y SQLAlchemy pide "postgresql://"
-    if url.startswith("postgres://"):
-        url = url.replace("postgres://", "postgresql://", 1)
+    # Render entrega "postgres://" (o "postgresql://"). Se cambia a
+    # "postgresql+psycopg2://" para decirle a SQLAlchemy que use el conector
+    # psycopg2 (el de requirements.txt). Sin esto, las versiones nuevas de
+    # SQLAlchemy buscan otro conector (psycopg) y la app no arranca.
+    for prefijo in ("postgres://", "postgresql://"):
+        if url.startswith(prefijo):
+            url = "postgresql+psycopg2://" + url[len(prefijo):]
+            break
     return url
 
 
