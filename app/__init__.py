@@ -5,6 +5,7 @@ from decimal import Decimal
 import click
 from flask import Flask
 from flask_login import LoginManager
+from flask_login import current_user
 from flask_sqlalchemy import SQLAlchemy
 
 from config import Config
@@ -43,6 +44,32 @@ def create_app():
     app.jinja_env.filters["dinero"] = dinero
     app.jinja_env.globals["enlace_cobro"] = enlace_cobro  # cobro por WhatsApp
 
+    @app.context_processor
+    def inyectar_notificaciones_stock():
+        """Inyecta en todas las plantillas la lista de productos que hay que reponer."""
+        from flask_login import current_user
+        from app.modelos import Producto
+
+        if not current_user.is_authenticated:
+        
+            return {"productos_reponer": []}
+
+        productos = (
+            Producto.query.filter_by(activo=True).all()
+            if hasattr(Producto, "activo")
+            else Producto.query.all()
+        )
+        bajos = [
+            p for p in productos
+            if (getattr(p, "stock_bajo", None) is True)
+            or (
+                p.stock is not None
+                and p.stock_minimo is not None
+                and p.stock <= p.stock_minimo
+            )
+        ]
+        return {"productos_reponer": bajos}
+
     registrar_comandos(app)
     return app
 
@@ -70,8 +97,8 @@ def registrar_comandos(app):
             )
 
         # En tu computadora, si no las defines, se usan las de demostracion
-        clave_admin = clave_admin or "admin123"
-        clave_encargado = clave_encargado or "encargado123"
+        clave_admin = clave_admin or "Admin_Noviembre_2026"
+        clave_encargado = clave_encargado or " Encargado_Noviembre_2026"
 
         db.create_all()
 
@@ -124,4 +151,4 @@ def registrar_comandos(app):
         if en_hosting:
             print("Listo. Base de datos preparada (usuarios: admin y encargado).")
         else:
-            print("Listo. Usuarios: admin/admin123 y encargado/encargado123")
+            print("Listo. Usuarios: admin/Admin_Noviembre_2026 y encargado/Encargado_Noviembre_2026")
