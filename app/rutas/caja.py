@@ -17,12 +17,17 @@ from app.modelos.venta import Venta
 
 bp = Blueprint("caja", __name__, url_prefix="/caja")
 
+MONTO_MAXIMO = Decimal("99999999.99")  # lo maximo que cabe en Numeric(10, 2)
+
 
 def convertir_decimal(valor):
     """Convierte un valor recibido en un Decimal válido."""
     try:
         monto = Decimal(str(valor).strip().replace(",", "."))
         if not monto.is_finite():
+            return None
+        # Un monto absurdo (como 1e999) no cabe en la base de datos (Numeric 10,2)
+        if abs(monto) > MONTO_MAXIMO:
             return None
         return monto
     except (InvalidOperation, ValueError, TypeError):

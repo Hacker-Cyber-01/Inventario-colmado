@@ -68,7 +68,7 @@
                        class="form-control mb-3"
                        min="0.01" step="0.01" required>
 
-                <button class="btn btn-primary w-100" type="submit">
+                <button class="btn btn-colmado w-100" type="submit">
                     Registrar movimiento
                 </button>
             </form>
@@ -83,7 +83,7 @@
                        <strong>{{ movimiento.concepto }}</strong>
 <small class="d-block">
     {{ movimiento.tipo }} -
-    {{ movimiento.fecha.strftime('%d/%m/%Y %H:%M') }}
+    {{ movimiento.fecha.strftime('%d/%m/%Y %I:%M %p') }}
 </small>
                     </div>
                     <strong>{{ movimiento.monto|dinero }}</strong>
@@ -127,7 +127,7 @@
                        class="form-control mb-3"
                        min="0" step="0.01" required>
 
-                <button class="btn btn-success w-100" type="submit">
+                <button class="btn btn-colmado w-100" type="submit">
                     Abrir caja
                 </button>
             </form>
@@ -137,7 +137,7 @@
 
     {% if current_user.es_admin %}
         <a href="{{ url_for('caja.historial') }}"
-           class="btn btn-outline-primary w-100 mt-3">
+           class="btn btn-outline-colmado w-100 mt-3">
             Consultar historial de cajas
         </a>
     {% endif %}

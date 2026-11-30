@@ -30,10 +30,10 @@
                         {% for caja in cajas %}
                         <tr>
                             <td>#{{ caja.id }}</td>
-                            <td>{{ caja.fecha_apertura.strftime('%d/%m/%Y %H:%M') }}</td>
+                            <td>{{ caja.fecha_apertura.strftime('%d/%m/%Y %I:%M %p') }}</td>
                             <td>
                                 {% if caja.fecha_cierre %}
-                                    {{ caja.fecha_cierre.strftime('%d/%m/%Y %H:%M') }}
+                                    {{ caja.fecha_cierre.strftime('%d/%m/%Y %I:%M %p') }}
                                 {% else %}
                                     Pendiente
                                 {% endif %}

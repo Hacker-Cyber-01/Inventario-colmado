@@ -30,12 +30,12 @@
             {% endif %}
         </p>
 
-        <p>Fecha de apertura: {{ caja.fecha_apertura.strftime('%d/%m/%Y %H:%M:%S') }}</p>
+        <p>Fecha de apertura: {{ caja.fecha_apertura.strftime('%d/%m/%Y %I:%M %p:%S') }}</p>
 
         <p>
             Fecha de cierre:
             {% if caja.fecha_cierre %}
-                {{ caja.fecha_cierre.strftime('%d/%m/%Y %H:%M:%S') }}
+                {{ caja.fecha_cierre.strftime('%d/%m/%Y %I:%M %p:%S') }}
             {% else %}
                 Pendiente
             {% endif %}
@@ -86,7 +86,7 @@
                     <tbody>
                         {% for movimiento in movimientos %}
                         <tr>
-                            <td>{{ movimiento.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+                            <td>{{ movimiento.fecha.strftime('%d/%m/%Y %I:%M %p') }}</td>
                             <td>{{ movimiento.tipo }}</td>
                             <td>{{ movimiento.concepto }}</td>
                             <td>{{ movimiento.monto|dinero }}</td>
