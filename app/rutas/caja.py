@@ -1,25 +1,293 @@
-"""MODULO: Caja y resumen del dueno  (responsable: por asignar).
 
-Este archivo es solo un esqueleto para que el menu funcione.
-Reemplaza el contenido por tu modulo, siguiendo el patron de productos.py.
-"""
+"""MODULO: Caja y resumen del dueno."""
 
-from flask import Blueprint, render_template
-from flask_login import login_required
+from decimal import Decimal, InvalidOperation
+
+from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask_login import login_required, current_user
+from sqlalchemy import func
+
+from app import db
+from app.utils import ahora, solo_admin
+from app.modelos.caja import Caja
+from app.modelos.movimiento_caja import MovimientoCaja
+from app.modelos.cliente import PagoFiado
+from app.modelos.venta import Venta
+
 
 bp = Blueprint("caja", __name__, url_prefix="/caja")
+
+
+def convertir_decimal(valor):
+    """Convierte un valor recibido en un Decimal válido."""
+    try:
+        monto = Decimal(str(valor).strip().replace(",", "."))
+        if not monto.is_finite():
+            return None
+        return monto
+    except (InvalidOperation, ValueError, TypeError):
+        return None
+
+
+def obtener_totales(caja, fecha_fin=None):
+    """Calcula ventas, abonos, ingresos y egresos de una caja."""
+
+    if fecha_fin is None:
+        fecha_fin = ahora()
+
+    ventas = (
+        db.session.query(func.coalesce(func.sum(Venta.total), 0))
+        .filter(
+            Venta.metodo_pago == "efectivo",
+            Venta.fecha >= caja.fecha_apertura,
+            Venta.fecha < fecha_fin
+        )
+        .scalar()
+    )
+
+    abonos = (
+        db.session.query(func.coalesce(func.sum(PagoFiado.monto), 0))
+        .filter(
+            PagoFiado.fecha >= caja.fecha_apertura,
+            PagoFiado.fecha < fecha_fin
+        )
+        .scalar()
+    )
+
+    ingresos = (
+        db.session.query(func.coalesce(func.sum(MovimientoCaja.monto), 0))
+        .filter(
+            MovimientoCaja.caja_id == caja.id,
+            MovimientoCaja.tipo == "INGRESO"
+        )
+        .scalar()
+    )
+
+    egresos = (
+        db.session.query(func.coalesce(func.sum(MovimientoCaja.monto), 0))
+        .filter(
+            MovimientoCaja.caja_id == caja.id,
+            MovimientoCaja.tipo == "EGRESO"
+        )
+        .scalar()
+    )
+
+    ventas = Decimal(str(ventas))
+    abonos = Decimal(str(abonos))
+    ingresos = Decimal(str(ingresos))
+    egresos = Decimal(str(egresos))
+
+    esperado = (
+        Decimal(str(caja.monto_inicial))
+        + ventas
+        + abonos
+        + ingresos
+        - egresos
+    )
+
+    return {
+        "ventas": ventas,
+        "abonos": abonos,
+        "ingresos": ingresos,
+        "egresos": egresos,
+        "esperado": esperado
+    }
+
+
+def obtener_caja_abierta():
+    """Devuelve la caja abierta, si existe."""
+    return Caja.query.filter_by(fecha_cierre=None).first()
 
 
 @bp.route("/")
 @login_required
 def index():
+    """Pantalla principal de caja."""
+
+    caja = obtener_caja_abierta()
+    totales = obtener_totales(caja) if caja else None
+
+    movimientos = []
+
+    if caja:
+        movimientos = (
+            MovimientoCaja.query
+            .filter_by(caja_id=caja.id)
+            .order_by(MovimientoCaja.fecha.desc())
+            .all()
+        )
+
     return render_template(
-        "en_construccion.html",
-        titulo="Caja y resumen",
-        pendientes=[
-            "Apertura de caja con monto inicial y cierre con monto final",
-            "Resumen del dia: total vendido, ganancia, productos mas vendidos",
-            "Vista pensada para el celular del dueno",
-            "Tabla nueva: caja (en app/modelos/caja.py)",
-        ],
+        "caja/index.html",
+        caja=caja,
+        totales=totales,
+        movimientos=movimientos
+    )
+
+
+@bp.route("/abrir", methods=["POST"])
+@login_required
+def abrir():
+    """Abre una nueva caja."""
+
+    if obtener_caja_abierta():
+        flash("Ya existe una caja abierta.", "warning")
+        return redirect(url_for("caja.index"))
+
+    monto = convertir_decimal(request.form.get("monto_inicial"))
+
+    if monto is None or monto < 0:
+        flash("Introduce un monto inicial válido.", "danger")
+        return redirect(url_for("caja.index"))
+
+    caja = Caja(
+        usuario_id=current_user.id,
+        monto_inicial=monto
+    )
+
+    try:
+        db.session.add(caja)
+        db.session.commit()
+        flash("La caja se abrió correctamente.", "success")
+    except Exception:
+        db.session.rollback()
+        flash("No se pudo abrir la caja. Inténtalo nuevamente.", "danger")
+
+    return redirect(url_for("caja.index"))
+
+
+@bp.route("/movimiento", methods=["POST"])
+@login_required
+def movimiento():
+    """Registra un ingreso o egreso manual."""
+
+    caja = obtener_caja_abierta()
+
+    if not caja:
+        flash("No hay ninguna caja abierta.", "warning")
+        return redirect(url_for("caja.index"))
+
+    tipo = request.form.get("tipo", "").strip().upper()
+    concepto = request.form.get("concepto", "").strip()
+    monto = convertir_decimal(request.form.get("monto"))
+
+    if tipo not in ("INGRESO", "EGRESO"):
+        flash("Selecciona un tipo de movimiento válido.", "danger")
+        return redirect(url_for("caja.index"))
+
+    if not concepto or len(concepto) > 200:
+        flash("Escribe un concepto válido (máximo 200 caracteres).", "danger")
+        return redirect(url_for("caja.index"))
+
+    if monto is None or monto <= 0:
+        flash("El monto debe ser mayor que cero.", "danger")
+        return redirect(url_for("caja.index"))
+
+    nuevo_movimiento = MovimientoCaja(
+        caja_id=caja.id,
+        usuario_id=current_user.id,
+        tipo=tipo,
+        concepto=concepto,
+        monto=monto
+    )
+
+    try:
+        db.session.add(nuevo_movimiento)
+        db.session.commit()
+        flash("Movimiento registrado correctamente.", "success")
+    except Exception:
+        db.session.rollback()
+        flash("No se pudo registrar el movimiento.", "danger")
+
+    return redirect(url_for("caja.index"))
+
+
+@bp.route("/cerrar", methods=["POST"])
+@login_required
+def cerrar():
+    """Cierra la caja y calcula la diferencia."""
+
+    caja = obtener_caja_abierta()
+
+    if not caja:
+        flash("No hay ninguna caja abierta para cerrar.", "warning")
+        return redirect(url_for("caja.index"))
+
+    contado = convertir_decimal(request.form.get("monto_contado"))
+    nota = request.form.get("nota", "").strip()
+
+    if contado is None or contado < 0:
+        flash("Introduce el dinero contado correctamente.", "danger")
+        return redirect(url_for("caja.index"))
+
+    if len(nota) > 200:
+        flash("La nota no puede superar los 200 caracteres.", "danger")
+        return redirect(url_for("caja.index"))
+
+    fecha_cierre = ahora()
+    totales = obtener_totales(caja, fecha_cierre)
+
+    diferencia = contado - totales["esperado"]
+
+    if diferencia != 0 and not nota:
+        flash("Debes explicar el sobrante o faltante de caja.", "warning")
+        return redirect(url_for("caja.index"))
+
+    caja.fecha_cierre = fecha_cierre
+    caja.monto_esperado = totales["esperado"]
+    caja.monto_contado = contado
+    caja.diferencia = diferencia
+    caja.nota = nota or None
+
+    try:
+        db.session.commit()
+        flash("La caja se cerró correctamente.", "success")
+        return redirect(url_for("caja.detalle", caja_id=caja.id))
+    except Exception:
+        db.session.rollback()
+        flash("No se pudo cerrar la caja.", "danger")
+        return redirect(url_for("caja.index"))
+
+
+@bp.route("/historial")
+@login_required
+@solo_admin
+def historial():
+    """Historial general de cajas. Solo administrador."""
+
+    cajas = (
+        Caja.query
+        .order_by(Caja.fecha_apertura.desc())
+        .all()
+    )
+
+    return render_template(
+        "caja/historial.html",
+        cajas=cajas
+    )
+
+
+@bp.route("/<int:caja_id>")
+@login_required
+@solo_admin
+def detalle(caja_id):
+    """Reporte individual de una caja. Solo administrador."""
+
+    caja = Caja.query.get_or_404(caja_id)
+
+    fecha_fin = caja.fecha_cierre or ahora()
+    totales = obtener_totales(caja, fecha_fin)
+
+    movimientos = (
+        MovimientoCaja.query
+        .filter_by(caja_id=caja.id)
+        .order_by(MovimientoCaja.fecha.asc())
+        .all()
+    )
+
+    return render_template(
+        "caja/detalle.html",
+        caja=caja,
+        totales=totales,
+        movimientos=movimientos
     )
