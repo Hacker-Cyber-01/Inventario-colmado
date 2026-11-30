@@ -7,16 +7,16 @@
 <div class="container py-3">
 
     {% if current_user.es_admin %}
-    <a href="{{ url_for('caja.historial') }}"
-       class="btn btn-outline-secondary mb-3">
-        Volver al historial
-    </a>
-{% else %}
-    <a href="{{ url_for('caja.index') }}"
-       class="btn btn-outline-secondary mb-3">
-        Volver a caja
-    </a>
-{% endif %}
+        <a href="{{ url_for('caja.historial') }}"
+           class="btn btn-outline-secondary mb-3">
+            Volver al historial
+        </a>
+    {% else %}
+        <a href="{{ url_for('caja.index') }}"
+           class="btn btn-outline-secondary mb-3">
+            Volver a caja
+        </a>
+    {% endif %}
 
     <div class="card p-3 mb-3">
         <h5>Información general</h5>
@@ -30,12 +30,12 @@
             {% endif %}
         </p>
 
-        <p>Fecha de apertura: {{ caja.fecha_apertura.strftime('%d/%m/%Y %I:%M %p:%S') }}</p>
+        <p>Fecha de apertura: {{ caja.fecha_apertura.strftime('%d/%m/%Y %I:%M %p') }}</p>
 
         <p>
             Fecha de cierre:
             {% if caja.fecha_cierre %}
-                {{ caja.fecha_cierre.strftime('%d/%m/%Y %I:%M %p:%S') }}
+                {{ caja.fecha_cierre.strftime('%d/%m/%Y %I:%M %p') }}
             {% else %}
                 Pendiente
             {% endif %}
@@ -54,7 +54,12 @@
 
         <hr>
 
-        <p>Dinero esperado: <strong>{{ caja.monto_esperado|dinero if caja.monto_esperado is not none else totales.esperado|dinero }}</strong></p>
+        <p>
+            Dinero esperado:
+            <strong>
+                {{ caja.monto_esperado|dinero if caja.monto_esperado is not none else totales.esperado|dinero }}
+            </strong>
+        </p>
 
         {% if caja.monto_contado is not none %}
             <p>Dinero contado: <strong>{{ caja.monto_contado|dinero }}</strong></p>
@@ -69,6 +74,72 @@
         {% endif %}
     </div>
 
+    <!-- VENTAS REALIZADAS -->
+    <div class="card p-3 mb-3">
+        <h5>Ventas realizadas</h5>
+
+        {% if ventas %}
+            {% for venta in ventas %}
+                <div class="border rounded p-3 mb-3">
+
+                    <div class="d-flex justify-content-between flex-wrap mb-2">
+                        <strong>Venta #{{ venta.id }}</strong>
+                        <span class="badge {% if venta.metodo_pago == 'efectivo' %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                            {{ venta.metodo_pago|capitalize }}
+                        </span>
+                    </div>
+
+                    <p class="mb-1">
+                        <small class="text-muted">
+                            {{ venta.fecha.strftime('%d/%m/%Y %I:%M %p') }}
+                        </small>
+                    </p>
+
+                    <p class="mb-2">
+                        <strong>Vendedor:</strong> {{ venta.usuario.nombre }}
+                    </p>
+
+                    {% if venta.cliente %}
+                        <p class="mb-2">
+                            <strong>Cliente:</strong> {{ venta.cliente.nombre }}
+                        </p>
+                    {% endif %}
+
+                    <div class="table-responsive">
+                        <table class="table table-sm table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Cantidad</th>
+                                    <th>Precio</th>
+                                    <th>Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for detalle in venta.detalles %}
+                                    <tr>
+                                        <td>{{ detalle.producto.nombre }}</td>
+                                        <td>{{ detalle.cantidad }}</td>
+                                        <td>{{ detalle.precio_unitario|dinero }}</td>
+                                        <td>{{ detalle.subtotal|dinero }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="text-end">
+                        <strong>Total de venta: {{ venta.total|dinero }}</strong>
+                    </div>
+
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No se registraron ventas durante esta caja.</p>
+        {% endif %}
+    </div>
+
+    <!-- MOVIMIENTOS MANUALES -->
     <div class="card p-3">
         <h5>Movimientos manuales</h5>
 
@@ -85,12 +156,12 @@
                     </thead>
                     <tbody>
                         {% for movimiento in movimientos %}
-                        <tr>
-                            <td>{{ movimiento.fecha.strftime('%d/%m/%Y %I:%M %p') }}</td>
-                            <td>{{ movimiento.tipo }}</td>
-                            <td>{{ movimiento.concepto }}</td>
-                            <td>{{ movimiento.monto|dinero }}</td>
-                        </tr>
+                            <tr>
+                                <td>{{ movimiento.fecha.strftime('%d/%m/%Y %I:%M %p') }}</td>
+                                <td>{{ movimiento.tipo }}</td>
+                                <td>{{ movimiento.concepto }}</td>
+                                <td>{{ movimiento.monto|dinero }}</td>
+                            </tr>
                         {% endfor %}
                     </tbody>
                 </table>
@@ -102,3 +173,4 @@
 
 </div>
 {% endblock %}
+
