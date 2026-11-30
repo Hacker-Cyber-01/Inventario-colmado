@@ -6,3 +6,4 @@ from app.modelos.cliente import Cliente, PagoFiado  # noqa: F401
 from app.modelos.producto import Producto  # noqa: F401
 from app.modelos.usuario import Usuario  # noqa: F401
 from app.modelos.venta import DetalleVenta, Venta  # noqa: F401
+from app.modelos.movimiento_caja import MovimientoCaja  # noqa: F401
