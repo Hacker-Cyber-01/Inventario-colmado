@@ -1,0 +1,66 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}Historial de cajas{% endblock %}
+
+{% block contenido %}
+<div class="container py-3">
+
+    <h2 class="mb-3">Historial de cajas</h2>
+
+    <a href="{{ url_for('caja.index') }}" class="btn btn-outline-secondary mb-3">
+        Volver a caja
+    </a>
+
+    <div class="card p-3">
+        {% if cajas %}
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th>Número</th>
+                            <th>Apertura</th>
+                            <th>Cierre</th>
+                            <th>Inicial</th>
+                            <th>Estado</th>
+                            <th>Detalle</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for caja in cajas %}
+                        <tr>
+                            <td>#{{ caja.id }}</td>
+                            <td>{{ caja.fecha_apertura.strftime('%d/%m/%Y %H:%M') }}</td>
+                            <td>
+                                {% if caja.fecha_cierre %}
+                                    {{ caja.fecha_cierre.strftime('%d/%m/%Y %H:%M') }}
+                                {% else %}
+                                    Pendiente
+                                {% endif %}
+                            </td>
+                            <td>{{ caja.monto_inicial|dinero }}</td>
+                            <td>
+                                {% if caja.abierta %}
+                                    <span class="badge bg-success">Abierta</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Cerrada</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('caja.detalle', caja_id=caja.id) }}"
+                                   class="btn btn-sm btn-primary">
+                                    Ver
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="mb-0">Todavía no hay cajas registradas.</p>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}
