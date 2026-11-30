@@ -80,8 +80,11 @@
             {% for movimiento in movimientos %}
                 <div class="d-flex justify-content-between border-bottom py-2">
                     <div>
-                        <strong>{{ movimiento.concepto }}</strong>
-                        <small class="d-block">{{ movimiento.tipo }}</small>
+                       <strong>{{ movimiento.concepto }}</strong>
+<small class="d-block">
+    {{ movimiento.tipo }} -
+    {{ movimiento.fecha.strftime('%d/%m/%Y %H:%M') }}
+</small>
                     </div>
                     <strong>{{ movimiento.monto|dinero }}</strong>
                 </div>
