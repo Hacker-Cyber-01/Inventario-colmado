@@ -1,0 +1,143 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}Caja{% endblock %}
+
+{% block contenido %}
+<div class="container py-3">
+
+    <h2 class="mb-3">Control de caja</h2>
+
+    {% if caja %}
+
+        <div class="card p-3 mb-3">
+            <h5>Caja #{{ caja.id }}</h5>
+            <p>Estado: <strong>ABIERTA</strong></p>
+            <p>Dinero inicial: {{ caja.monto_inicial|dinero }}</p>
+        </div>
+
+        <div class="row g-2 mb-3">
+            <div class="col-6">
+                <div class="card p-3">
+                    <small>Ventas en efectivo</small>
+                    <strong>{{ totales.ventas|dinero }}</strong>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="card p-3">
+                    <small>Abonos recibidos</small>
+                    <strong>{{ totales.abonos|dinero }}</strong>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="card p-3">
+                    <small>Otros ingresos</small>
+                    <strong>{{ totales.ingresos|dinero }}</strong>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="card p-3">
+                    <small>Egresos</small>
+                    <strong>{{ totales.egresos|dinero }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="card p-3 mb-3">
+            <h5>Dinero esperado</h5>
+            <h3>{{ totales.esperado|dinero }}</h3>
+        </div>
+
+        <div class="card p-3 mb-3">
+            <h5>Registrar movimiento</h5>
+
+            <form method="POST" action="{{ url_for('caja.movimiento') }}">
+                <label class="form-label">Tipo</label>
+                <select name="tipo" class="form-select mb-2" required>
+                    <option value="INGRESO">Ingreso</option>
+                    <option value="EGRESO">Egreso</option>
+                </select>
+
+                <label class="form-label">Concepto</label>
+                <input type="text" name="concepto"
+                       class="form-control mb-2" maxlength="200"
+                       placeholder="Ej. Pago de delivery" required>
+
+                <label class="form-label">Monto</label>
+                <input type="number" name="monto"
+                       class="form-control mb-3"
+                       min="0.01" step="0.01" required>
+
+                <button class="btn btn-primary w-100" type="submit">
+                    Registrar movimiento
+                </button>
+            </form>
+        </div>
+
+        <div class="card p-3 mb-3">
+            <h5>Movimientos registrados</h5>
+
+            {% for movimiento in movimientos %}
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <div>
+                        <strong>{{ movimiento.concepto }}</strong>
+                        <small class="d-block">{{ movimiento.tipo }}</small>
+                    </div>
+                    <strong>{{ movimiento.monto|dinero }}</strong>
+                </div>
+            {% else %}
+                <p>No hay movimientos registrados.</p>
+            {% endfor %}
+        </div>
+
+        <div class="card p-3">
+            <h5>Cerrar caja</h5>
+
+            <form method="POST" action="{{ url_for('caja.cerrar') }}">
+                <label class="form-label">Dinero contado</label>
+                <input type="number" name="monto_contado"
+                       class="form-control mb-2"
+                       min="0" step="0.01" required>
+
+                <label class="form-label">
+                    Nota (obligatoria si hay diferencia)
+                </label>
+                <textarea name="nota" class="form-control mb-3"
+                          maxlength="200"
+                          placeholder="Explica el sobrante o faltante"></textarea>
+
+                <button class="btn btn-danger w-100" type="submit">
+                    Cerrar caja
+                </button>
+            </form>
+        </div>
+
+    {% else %}
+
+        <div class="card p-3">
+            <h5>No hay ninguna caja abierta</h5>
+            <p>Introduce el dinero inicial para comenzar.</p>
+
+            <form method="POST" action="{{ url_for('caja.abrir') }}">
+                <label class="form-label">Dinero inicial</label>
+                <input type="number" name="monto_inicial"
+                       class="form-control mb-3"
+                       min="0" step="0.01" required>
+
+                <button class="btn btn-success w-100" type="submit">
+                    Abrir caja
+                </button>
+            </form>
+        </div>
+
+    {% endif %}
+
+    {% if current_user.es_admin %}
+        <a href="{{ url_for('caja.historial') }}"
+           class="btn btn-outline-primary w-100 mt-3">
+            Consultar historial de cajas
+        </a>
+    {% endif %}
+
+</div>
+{% endblock %}
