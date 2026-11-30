@@ -271,6 +271,7 @@ def historial():
         cajas=cajas
     )
 
+
 @bp.route("/<int:caja_id>")
 @login_required
 def detalle(caja_id):
@@ -292,9 +293,21 @@ def detalle(caja_id):
         .all()
     )
 
+    # Buscar todas las ventas realizadas durante esta caja.
+    ventas = (
+        Venta.query
+        .filter(
+            Venta.fecha >= caja.fecha_apertura,
+            Venta.fecha < fecha_fin
+        )
+        .order_by(Venta.fecha.asc(), Venta.id.asc())
+        .all()
+    )
+
     return render_template(
         "caja/detalle.html",
         caja=caja,
         totales=totales,
-        movimientos=movimientos
+        movimientos=movimientos,
+        ventas=ventas
     )
