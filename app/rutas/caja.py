@@ -266,14 +266,16 @@ def historial():
         cajas=cajas
     )
 
-
 @bp.route("/<int:caja_id>")
 @login_required
-@solo_admin
 def detalle(caja_id):
-    """Reporte individual de una caja. Solo administrador."""
+    """Reporte individual de una caja."""
 
     caja = Caja.query.get_or_404(caja_id)
+
+    if not current_user.es_admin and caja.usuario_id != current_user.id:
+        flash("No tienes permiso para consultar esta caja.", "danger")
+        return redirect(url_for("caja.index"))
 
     fecha_fin = caja.fecha_cierre or ahora()
     totales = obtener_totales(caja, fecha_fin)
