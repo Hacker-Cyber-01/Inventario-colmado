@@ -1,0 +1,99 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}Detalle de caja #{{ caja.id }}{% endblock %}
+
+{% block contenido %}
+<div class="container py-3">
+
+    <h2 class="mb-3">Reporte de caja #{{ caja.id }}</h2>
+
+    <a href="{{ url_for('caja.historial') }}"
+       class="btn btn-outline-secondary mb-3">
+        Volver al historial
+    </a>
+
+    <div class="card p-3 mb-3">
+        <h5>Información general</h5>
+
+        <p>
+            Estado:
+            {% if caja.abierta %}
+                <strong class="text-success">ABIERTA</strong>
+            {% else %}
+                <strong class="text-secondary">CERRADA</strong>
+            {% endif %}
+        </p>
+
+        <p>Fecha de apertura: {{ caja.fecha_apertura.strftime('%d/%m/%Y %H:%M:%S') }}</p>
+
+        <p>
+            Fecha de cierre:
+            {% if caja.fecha_cierre %}
+                {{ caja.fecha_cierre.strftime('%d/%m/%Y %H:%M:%S') }}
+            {% else %}
+                Pendiente
+            {% endif %}
+        </p>
+
+        <p>Dinero inicial: {{ caja.monto_inicial|dinero }}</p>
+    </div>
+
+    <div class="card p-3 mb-3">
+        <h5>Resumen financiero</h5>
+
+        <p>Ventas en efectivo: <strong>{{ totales.ventas|dinero }}</strong></p>
+        <p>Abonos recibidos: <strong>{{ totales.abonos|dinero }}</strong></p>
+        <p>Otros ingresos: <strong>{{ totales.ingresos|dinero }}</strong></p>
+        <p>Egresos: <strong>{{ totales.egresos|dinero }}</strong></p>
+
+        <hr>
+
+        <p>Dinero esperado: <strong>{{ caja.monto_esperado|dinero if caja.monto_esperado is not none else totales.esperado|dinero }}</strong></p>
+
+        {% if caja.monto_contado is not none %}
+            <p>Dinero contado: <strong>{{ caja.monto_contado|dinero }}</strong></p>
+            <p>
+                Diferencia:
+                <strong>{{ caja.diferencia|dinero }}</strong>
+            </p>
+        {% endif %}
+
+        {% if caja.nota %}
+            <p>Nota del cierre: {{ caja.nota }}</p>
+        {% endif %}
+    </div>
+
+    <div class="card p-3">
+        <h5>Movimientos manuales</h5>
+
+        {% if movimientos %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>Concepto</th>
+                            <th>Monto</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for movimiento in movimientos %}
+                        <tr>
+                            <td>{{ movimiento.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+                            <td>{{ movimiento.tipo }}</td>
+                            <td>{{ movimiento.concepto }}</td>
+                            <td>{{ movimiento.monto|dinero }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No se registraron movimientos manuales.</p>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}
