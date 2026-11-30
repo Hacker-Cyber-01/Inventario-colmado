@@ -6,12 +6,17 @@
 {% block contenido %}
 <div class="container py-3">
 
-    <h2 class="mb-3">Reporte de caja #{{ caja.id }}</h2>
-
+    {% if current_user.es_admin %}
     <a href="{{ url_for('caja.historial') }}"
        class="btn btn-outline-secondary mb-3">
         Volver al historial
     </a>
+{% else %}
+    <a href="{{ url_for('caja.index') }}"
+       class="btn btn-outline-secondary mb-3">
+        Volver a caja
+    </a>
+{% endif %}
 
     <div class="card p-3 mb-3">
         <h5>Información general</h5>
