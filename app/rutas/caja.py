@@ -12,7 +12,10 @@ from app.utils import ahora, solo_admin
 from app.modelos.caja import Caja
 from app.modelos.movimiento_caja import MovimientoCaja
 from app.modelos.cliente import PagoFiado
-from app.modelos.venta import Venta
+from datetime import timedelta
+
+from app.modelos.venta import Venta, DetalleVenta
+from app.modelos.perdida_inventario import PerdidaInventario
 
 
 bp = Blueprint("caja", __name__, url_prefix="/caja")
