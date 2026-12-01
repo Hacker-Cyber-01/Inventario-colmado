@@ -15,6 +15,38 @@
     </a>
 </div>
 
+<div class="row g-3 mb-4">
+
+    <div class="col-12 col-md-6">
+        <div class="card p-3 h-100 border-start border-danger border-4">
+            <small class="text-muted">Pérdidas de hoy</small>
+            <h3 class="text-danger mb-0">{{ resumen_dia.total|dinero }}</h3>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <div class="card p-3 h-100 border-start border-danger border-4">
+            <small class="text-muted">Pérdidas del mes</small>
+            <h3 class="text-danger mb-0">{{ resumen_mes.total|dinero }}</h3>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <div class="card p-3 h-100">
+            <small class="text-muted">Unidades perdidas hoy</small>
+            <h3 class="mb-0">{{ resumen_dia.unidades }}</h3>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <div class="card p-3 h-100">
+            <small class="text-muted">Unidades perdidas del mes</small>
+            <h3 class="mb-0">{{ resumen_mes.unidades }}</h3>
+        </div>
+    </div>
+
+</div>
+
     <p class="text-muted">
         Registra los productos vencidos, dañados o perdidos.
         Las unidades registradas se descuentan automáticamente del inventario.
