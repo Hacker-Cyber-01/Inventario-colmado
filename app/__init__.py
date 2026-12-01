@@ -33,9 +33,9 @@ def create_app():
 
     # Registrar un blueprint por modulo. Cada modulo vive en app/rutas/
     # Para agregar un modulo nuevo: crear su archivo y sumarlo a esta lista.
-    from app.rutas import auth, caja, clientes, inicio, productos, ventas
+    from app.rutas import auth, caja, clientes, inicio, perdidas, productos, ventas
 
-    for modulo in (auth, inicio, productos, ventas, clientes, caja):
+    for modulo in (auth, inicio, productos, ventas, clientes, caja, perdidas):
         app.register_blueprint(modulo.bp)
 
     # Filtro para las plantillas: {{ producto.precio|dinero }}  ->  RD$150
