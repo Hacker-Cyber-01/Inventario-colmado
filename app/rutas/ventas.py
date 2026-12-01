@@ -29,6 +29,7 @@ from app.modelos.cliente import Cliente
 from app.modelos.producto import Producto
 from app.modelos.venta import DetalleVenta, Venta
 from app.utils import dinero
+from app.rutas.caja import obtener_caja_abierta
 
 bp = Blueprint("ventas", __name__, url_prefix="/ventas")
 
@@ -107,6 +108,12 @@ def index():
 @login_required
 def registrar():
     """Valida y guarda la venta. Es la parte mas importante del modulo."""
+        # Verificar que exista una caja abierta antes de vender.
+    caja = obtener_caja_abierta()
+
+    if not caja:
+        flash("No puedes registrar ventas porque no hay una caja abierta.", "warning")
+        return redirect(url_for("caja.index"))
 
     # ---- 1. Metodo de pago -------------------------------------------------
     metodo = request.form.get("metodo", "")
