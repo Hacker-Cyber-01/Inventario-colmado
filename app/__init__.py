@@ -30,6 +30,9 @@ def create_app():
 
     # Importar los modelos hace que SQLAlchemy conozca las tablas
     from app import modelos  # noqa: F401
+        # Crear las tablas que todavía no existan
+    with app.app_context():
+        db.create_all()
 
     # Registrar un blueprint por modulo. Cada modulo vive en app/rutas/
     # Para agregar un modulo nuevo: crear su archivo y sumarlo a esta lista.
