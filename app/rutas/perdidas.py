@@ -1,6 +1,6 @@
 
 from decimal import Decimal, InvalidOperation
-from datetime import timedelta
+from datetime import date, datetime, time, timedelta
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import login_required, current_user
@@ -95,12 +95,6 @@ def index():
         .all()
     )
 
-    perdidas = (
-        PerdidaInventario.query
-        .order_by(PerdidaInventario.fecha.desc())
-        .all()
-    )
-
     fecha_actual = ahora()
 
     inicio_dia = fecha_actual.replace(
@@ -114,7 +108,50 @@ def index():
     resumen_dia = obtener_resumen_perdidas(inicio_dia, fin_dia)
     resumen_mes = obtener_resumen_perdidas(inicio_mes, fin_mes)
 
-    desglose_mes = obtener_desglose_perdidas(inicio_mes, fin_mes)
+    # Fechas seleccionadas para consultar el historial.
+    fecha_desde_texto = request.args.get("fecha_desde", "").strip()
+    fecha_hasta_texto = request.args.get("fecha_hasta", "").strip()
+
+    try:
+        if fecha_desde_texto:
+            fecha_desde = date.fromisoformat(fecha_desde_texto)
+        else:
+            fecha_desde = inicio_mes.date()
+
+        if fecha_hasta_texto:
+            fecha_hasta = date.fromisoformat(fecha_hasta_texto)
+        else:
+            fecha_hasta = (fin_mes - timedelta(days=1)).date()
+
+        if fecha_desde > fecha_hasta:
+            raise ValueError
+
+    except ValueError:
+        flash("Selecciona un rango de fechas válido.", "danger")
+        return redirect(url_for("perdidas.index"))
+
+    inicio_periodo = datetime.combine(fecha_desde, time.min)
+    fin_periodo = datetime.combine(
+        fecha_hasta + timedelta(days=1),
+        time.min
+    )
+
+    # Historial correspondiente al período seleccionado.
+    perdidas = (
+        PerdidaInventario.query
+        .filter(
+            PerdidaInventario.fecha >= inicio_periodo,
+            PerdidaInventario.fecha < fin_periodo
+        )
+        .order_by(PerdidaInventario.fecha.desc())
+        .all()
+    )
+
+    # Desglose correspondiente al mismo período.
+    desglose_mes = obtener_desglose_perdidas(
+        inicio_periodo,
+        fin_periodo
+    )
 
     return render_template(
         "perdidas/index.html",
@@ -122,7 +159,9 @@ def index():
         perdidas=perdidas,
         resumen_dia=resumen_dia,
         resumen_mes=resumen_mes,
-        desglose_mes=desglose_mes
+        desglose_mes=desglose_mes,
+        fecha_desde=fecha_desde.isoformat(),
+        fecha_hasta=fecha_hasta.isoformat()
     )
 
 
@@ -183,4 +222,3 @@ def registrar():
         flash("Verifica los datos introducidos.", "danger")
 
     return redirect(url_for("perdidas.index"))
-
