@@ -6,7 +6,14 @@
 {% block contenido %}
 <div class="container py-3">
 
-    <h2 class="mb-3">Pérdidas de inventario</h2>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h2 class="mb-0">Pérdidas de inventario</h2>
+
+    <a href="{{ url_for('inicio.index') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i>
+        Volver al inicio
+    </a>
+</div>
 
     <p class="text-muted">
         Registra los productos vencidos, dañados o perdidos.
