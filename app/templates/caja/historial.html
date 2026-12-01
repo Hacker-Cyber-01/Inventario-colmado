@@ -12,6 +12,115 @@
         Volver a caja
     </a>
 
+    <!-- RESUMEN DEL DIA -->
+    <h4 class="mb-3">Resumen de hoy</h4>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-3 h-100 border-primary">
+                <small class="text-muted">Ventas del día</small>
+                <h4 class="text-primary mb-0">{{ resumen_dia.ventas|dinero }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-3 h-100">
+                <small class="text-muted">Costo de mercancía vendida</small>
+                <h4 class="mb-0">{{ resumen_dia.costo_ventas|dinero }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-3 h-100 border-success">
+                <small class="text-muted">Ganancia bruta</small>
+                <h4 class="text-success mb-0">{{ resumen_dia.ganancia_bruta|dinero }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-3 h-100 border-danger">
+                <small class="text-muted">Pérdidas de inventario</small>
+                <h4 class="text-danger mb-0">{{ resumen_dia.perdidas|dinero }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-3 h-100 border-info">
+                <small class="text-muted">Ganancia bruta menos pérdidas</small>
+                <h4 class="mb-0">{{ resumen_dia.resultado_tras_perdidas|dinero }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-3 h-100">
+                <small class="text-muted">Ingresos registrados</small>
+                <h4 class="text-success mb-0">{{ resumen_dia.ingresos|dinero }}</h4>
+                <hr>
+                <small class="text-muted">Egresos registrados</small>
+                <h4 class="text-danger mb-0">{{ resumen_dia.egresos|dinero }}</h4>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RESUMEN DEL MES -->
+    <h4 class="mb-3">
+        Resumen del mes — {{ fecha_actual.strftime('%B %Y') }}
+    </h4>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-3 h-100 border-primary">
+                <small class="text-muted">Ventas del mes</small>
+                <h4 class="text-primary mb-0">{{ resumen_mes.ventas|dinero }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-3 h-100">
+                <small class="text-muted">Costo de mercancía vendida</small>
+                <h4 class="mb-0">{{ resumen_mes.costo_ventas|dinero }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-3 h-100 border-success">
+                <small class="text-muted">Ganancia bruta</small>
+                <h4 class="text-success mb-0">{{ resumen_mes.ganancia_bruta|dinero }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-3 h-100 border-danger">
+                <small class="text-muted">Pérdidas de inventario</small>
+                <h4 class="text-danger mb-0">{{ resumen_mes.perdidas|dinero }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-3 h-100 border-info">
+                <small class="text-muted">Ganancia bruta menos pérdidas</small>
+                <h4 class="mb-0">{{ resumen_mes.resultado_tras_perdidas|dinero }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-3 h-100">
+                <small class="text-muted">Ingresos registrados del mes</small>
+                <h4 class="text-success mb-0">{{ resumen_mes.ingresos|dinero }}</h4>
+                <hr>
+                <small class="text-muted">Egresos registrados del mes</small>
+                <h4 class="text-danger mb-0">{{ resumen_mes.egresos|dinero }}</h4>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- HISTORIAL DE CAJAS -->
+    <h4 class="mb-3">Historial de cajas</h4>
+
     <div class="card p-3">
         {% if cajas %}
             <div class="table-responsive">
@@ -64,3 +173,4 @@
 
 </div>
 {% endblock %}
+
