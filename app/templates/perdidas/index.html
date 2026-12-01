@@ -48,7 +48,45 @@
 </div>
 
 <div class="card p-3 mb-4">
-    <h5 class="mb-3">Desglose de pérdidas por motivo (este mes)</h5>
+    <h5 class="mb-3">Consultar pérdidas por fecha</h5>
+
+    <form method="GET" action="{{ url_for('perdidas.index') }}">
+        <div class="row g-3 align-items-end">
+
+            <div class="col-12 col-md-5">
+                <label class="form-label">Desde</label>
+                <input
+                    type="date"
+                    name="fecha_desde"
+                    class="form-control"
+                    value="{{ fecha_desde }}"
+                    required
+                >
+            </div>
+
+            <div class="col-12 col-md-5">
+                <label class="form-label">Hasta</label>
+                <input
+                    type="date"
+                    name="fecha_hasta"
+                    class="form-control"
+                    value="{{ fecha_hasta }}"
+                    required
+                >
+            </div>
+
+            <div class="col-12 col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    Consultar
+                </button>
+            </div>
+
+        </div>
+    </form>
+</div>
+
+<div class="card p-3 mb-4">
+    <h5 class="mb-3">Desglose de pérdidas por motivo (período seleccionado)</h5>
 
     <div class="table-responsive">
         <table class="table table-striped align-middle mb-0">
