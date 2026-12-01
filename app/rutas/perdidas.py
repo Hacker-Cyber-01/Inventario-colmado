@@ -1,23 +1,55 @@
 
 from decimal import Decimal, InvalidOperation
+from datetime import timedelta
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import login_required, current_user
+from sqlalchemy import func
 
 from app import db
 from app.modelos.producto import Producto
 from app.modelos.perdida_inventario import PerdidaInventario
-from app.utils import solo_admin
+from app.utils import solo_admin, ahora
 
 
 bp = Blueprint("perdidas", __name__, url_prefix="/perdidas")
+
+
+def obtener_resumen_perdidas(fecha_inicio, fecha_fin):
+    """Calcula el valor y las unidades perdidas en un periodo."""
+
+    resultado = (
+        db.session.query(
+            func.coalesce(
+                func.sum(
+                    PerdidaInventario.costo_unitario
+                    * PerdidaInventario.cantidad
+                ),
+                0
+            ),
+            func.coalesce(
+                func.sum(PerdidaInventario.cantidad),
+                0
+            )
+        )
+        .filter(
+            PerdidaInventario.fecha >= fecha_inicio,
+            PerdidaInventario.fecha < fecha_fin
+        )
+        .first()
+    )
+
+    return {
+        "total": Decimal(str(resultado[0])),
+        "unidades": int(resultado[1])
+    }
 
 
 @bp.route("/")
 @login_required
 @solo_admin
 def index():
-    """Muestra el formulario y el historial de pérdidas."""
+    """Muestra el formulario, historial y resumen de pérdidas."""
 
     productos = (
         Producto.query
@@ -32,10 +64,25 @@ def index():
         .all()
     )
 
+    fecha_actual = ahora()
+
+    inicio_dia = fecha_actual.replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
+    fin_dia = inicio_dia + timedelta(days=1)
+
+    inicio_mes = inicio_dia.replace(day=1)
+    fin_mes = (inicio_mes + timedelta(days=32)).replace(day=1)
+
+    resumen_dia = obtener_resumen_perdidas(inicio_dia, fin_dia)
+    resumen_mes = obtener_resumen_perdidas(inicio_mes, fin_mes)
+
     return render_template(
         "perdidas/index.html",
         productos=productos,
-        perdidas=perdidas
+        perdidas=perdidas,
+        resumen_dia=resumen_dia,
+        resumen_mes=resumen_mes
     )
 
 
