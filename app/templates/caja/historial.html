@@ -9,17 +9,15 @@
     <h2 class="mb-3">Historial de cajas</h2>
 
     <div class="d-flex flex-wrap gap-2 mb-3">
+        <a href="{{ url_for('caja.index') }}" class="btn btn-outline-secondary">
+            Volver a caja
+        </a>
 
-    <a href="{{ url_for('caja.index') }}" class="btn btn-outline-secondary">
-        Volver a caja
-    </a>
-
-    <a href="{{ url_for('perdidas.index') }}" class="btn btn-danger">
-        <i class="bi bi-exclamation-triangle"></i>
-        Pérdidas de inventario
-    </a>
-
-</div>
+        <a href="{{ url_for('perdidas.index') }}" class="btn btn-danger">
+            <i class="bi bi-exclamation-triangle"></i>
+            Pérdidas de inventario
+        </a>
+    </div>
 
     <!-- RESUMEN DEL DIA -->
     <h4 class="mb-3">Resumen de hoy</h4>
@@ -127,8 +125,103 @@
 
     </div>
 
+    <!-- CONSULTA POR FECHA -->
+    <div class="card p-3 mb-4">
+        <h4 class="mb-3">Consultar historial por fecha</h4>
+
+        <form method="GET" action="{{ url_for('caja.historial') }}">
+            <div class="row g-3 align-items-end">
+
+                <div class="col-12 col-md-5">
+                    <label class="form-label">Desde</label>
+                    <input
+                        type="date"
+                        name="fecha_desde"
+                        class="form-control"
+                        value="{{ fecha_desde }}"
+                        required
+                    >
+                </div>
+
+                <div class="col-12 col-md-5">
+                    <label class="form-label">Hasta</label>
+                    <input
+                        type="date"
+                        name="fecha_hasta"
+                        class="form-control"
+                        value="{{ fecha_hasta }}"
+                        required
+                    >
+                </div>
+
+                <div class="col-12 col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        Consultar
+                    </button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+    <!-- RESULTADO DEL PERIODO -->
+    <h4 class="mb-3">Resumen del período consultado</h4>
+
+    <p class="text-muted">
+        Desde {{ fecha_desde }} hasta {{ fecha_hasta }}
+    </p>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-3 h-100 border-primary">
+                <small class="text-muted">Ventas del período</small>
+                <h4 class="text-primary mb-0">{{ resumen_periodo.ventas|dinero }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-3 h-100">
+                <small class="text-muted">Costo de mercancía vendida</small>
+                <h4 class="mb-0">{{ resumen_periodo.costo_ventas|dinero }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-3 h-100 border-success">
+                <small class="text-muted">Ganancia bruta</small>
+                <h4 class="text-success mb-0">{{ resumen_periodo.ganancia_bruta|dinero }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-3 h-100 border-danger">
+                <small class="text-muted">Pérdidas de inventario</small>
+                <h4 class="text-danger mb-0">{{ resumen_periodo.perdidas|dinero }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-3 h-100 border-info">
+                <small class="text-muted">Ganancia bruta menos pérdidas</small>
+                <h4 class="mb-0">{{ resumen_periodo.resultado_tras_perdidas|dinero }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-3 h-100">
+                <small class="text-muted">Ingresos registrados</small>
+                <h4 class="text-success mb-0">{{ resumen_periodo.ingresos|dinero }}</h4>
+                <hr>
+                <small class="text-muted">Egresos registrados</small>
+                <h4 class="text-danger mb-0">{{ resumen_periodo.egresos|dinero }}</h4>
+            </div>
+        </div>
+
+    </div>
+
     <!-- HISTORIAL DE CAJAS -->
-    <h4 class="mb-3">Historial de cajas</h4>
+    <h4 class="mb-3">Historial de cajas del período</h4>
 
     <div class="card p-3">
         {% if cajas %}
@@ -144,11 +237,16 @@
                             <th>Detalle</th>
                         </tr>
                     </thead>
+
                     <tbody>
                         {% for caja in cajas %}
                         <tr>
                             <td>#{{ caja.id }}</td>
-                            <td>{{ caja.fecha_apertura.strftime('%d/%m/%Y %I:%M %p') }}</td>
+
+                            <td>
+                                {{ caja.fecha_apertura.strftime('%d/%m/%Y %I:%M %p') }}
+                            </td>
+
                             <td>
                                 {% if caja.fecha_cierre %}
                                     {{ caja.fecha_cierre.strftime('%d/%m/%Y %I:%M %p') }}
@@ -156,7 +254,9 @@
                                     Pendiente
                                 {% endif %}
                             </td>
+
                             <td>{{ caja.monto_inicial|dinero }}</td>
+
                             <td>
                                 {% if caja.abierta %}
                                     <span class="badge bg-success">Abierta</span>
@@ -164,9 +264,12 @@
                                     <span class="badge bg-secondary">Cerrada</span>
                                 {% endif %}
                             </td>
+
                             <td>
-                                <a href="{{ url_for('caja.detalle', caja_id=caja.id) }}"
-                                   class="btn btn-sm btn-primary">
+                                <a
+                                    href="{{ url_for('caja.detalle', caja_id=caja.id) }}"
+                                    class="btn btn-sm btn-primary"
+                                >
                                     Ver
                                 </a>
                             </td>
@@ -176,7 +279,9 @@
                 </table>
             </div>
         {% else %}
-            <p class="mb-0">Todavía no hay cajas registradas.</p>
+            <p class="mb-0 text-muted">
+                No hay cajas abiertas durante el período seleccionado.
+            </p>
         {% endif %}
     </div>
 
