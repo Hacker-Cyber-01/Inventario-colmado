@@ -47,6 +47,56 @@
 
 </div>
 
+<div class="card p-3 mb-4">
+    <h5 class="mb-3">Desglose de pérdidas por motivo (este mes)</h5>
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Motivo</th>
+                    <th>Unidades</th>
+                    <th>Valor perdido</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>Productos vencidos</td>
+                    <td>{{ desglose_mes.vencido.unidades }}</td>
+                    <td class="text-danger fw-bold">
+                        {{ desglose_mes.vencido.total|dinero }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Productos dañados</td>
+                    <td>{{ desglose_mes['dañado'].unidades }}</td>
+                    <td class="text-danger fw-bold">
+                        {{ desglose_mes['dañado'].total|dinero }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Productos perdidos</td>
+                    <td>{{ desglose_mes.perdido.unidades }}</td>
+                    <td class="text-danger fw-bold">
+                        {{ desglose_mes.perdido.total|dinero }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Otros motivos</td>
+                    <td>{{ desglose_mes.otro.unidades }}</td>
+                    <td class="text-danger fw-bold">
+                        {{ desglose_mes.otro.total|dinero }}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
     <p class="text-muted">
         Registra los productos vencidos, dañados o perdidos.
         Las unidades registradas se descuentan automáticamente del inventario.
