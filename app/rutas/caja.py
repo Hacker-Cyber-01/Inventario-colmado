@@ -12,7 +12,7 @@ from app.utils import ahora, solo_admin
 from app.modelos.caja import Caja
 from app.modelos.movimiento_caja import MovimientoCaja
 from app.modelos.cliente import PagoFiado
-from datetime import timedelta
+from datetime import date, datetime, time, timedelta
 
 from app.modelos.venta import Venta, DetalleVenta
 from app.modelos.perdida_inventario import PerdidaInventario
@@ -355,21 +355,16 @@ def cerrar():
         return redirect(url_for("caja.index"))
 
 
+
 @bp.route("/historial")
 @login_required
 @solo_admin
 def historial():
     """Historial general de cajas y resumen financiero del dueño."""
 
-    cajas = (
-        Caja.query
-        .order_by(Caja.fecha_apertura.desc())
-        .all()
-    )
-
     fecha_actual = ahora()
 
-    # Inicio y final del día actual en hora dominicana.
+    # Inicio y final del día actual.
     inicio_dia = fecha_actual.replace(
         hour=0, minute=0, second=0, microsecond=0
     )
@@ -379,15 +374,66 @@ def historial():
     inicio_mes = inicio_dia.replace(day=1)
     fin_mes = (inicio_mes + timedelta(days=32)).replace(day=1)
 
+    # Resúmenes de hoy y del mes.
     resumen_dia = obtener_resumen_periodo(inicio_dia, fin_dia)
     resumen_mes = obtener_resumen_periodo(inicio_mes, fin_mes)
+
+    # Leer las fechas seleccionadas.
+    fecha_desde_texto = request.args.get("fecha_desde", "").strip()
+    fecha_hasta_texto = request.args.get("fecha_hasta", "").strip()
+
+    try:
+        fecha_desde = (
+            date.fromisoformat(fecha_desde_texto)
+            if fecha_desde_texto
+            else inicio_mes.date()
+        )
+
+        fecha_hasta = (
+            date.fromisoformat(fecha_hasta_texto)
+            if fecha_hasta_texto
+            else (fin_mes - timedelta(days=1)).date()
+        )
+
+        if fecha_desde > fecha_hasta:
+            raise ValueError
+
+    except ValueError:
+        flash("Selecciona un rango de fechas válido.", "danger")
+        return redirect(url_for("caja.historial"))
+
+    inicio_periodo = datetime.combine(fecha_desde, time.min)
+    fin_periodo = datetime.combine(
+        fecha_hasta + timedelta(days=1),
+        time.min
+    )
+
+    # Resumen financiero del período seleccionado.
+    resumen_periodo = obtener_resumen_periodo(
+        inicio_periodo,
+        fin_periodo
+    )
+
+    # Cajas abiertas durante el período seleccionado.
+    cajas = (
+        Caja.query
+        .filter(
+            Caja.fecha_apertura >= inicio_periodo,
+            Caja.fecha_apertura < fin_periodo
+        )
+        .order_by(Caja.fecha_apertura.desc())
+        .all()
+    )
 
     return render_template(
         "caja/historial.html",
         cajas=cajas,
         resumen_dia=resumen_dia,
         resumen_mes=resumen_mes,
-        fecha_actual=fecha_actual
+        resumen_periodo=resumen_periodo,
+        fecha_actual=fecha_actual,
+        fecha_desde=fecha_desde.isoformat(),
+        fecha_hasta=fecha_hasta.isoformat()
     )
 
 
