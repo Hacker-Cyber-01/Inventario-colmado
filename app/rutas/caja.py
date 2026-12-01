@@ -106,6 +106,104 @@ def obtener_caja_abierta():
     """Devuelve la caja abierta, si existe."""
     return Caja.query.filter_by(fecha_cierre=None).first()
 
+def obtener_resumen_periodo(fecha_inicio, fecha_fin):
+    """Calcula ventas, costos, ganancias, pérdidas y movimientos de un periodo."""
+
+    ventas = (
+        db.session.query(func.coalesce(func.sum(Venta.total), 0))
+        .filter(
+            Venta.fecha >= fecha_inicio,
+            Venta.fecha < fecha_fin
+        )
+        .scalar()
+    )
+
+    costo_ventas = (
+        db.session.query(
+            func.coalesce(
+                func.sum(DetalleVenta.costo_unitario * DetalleVenta.cantidad),
+                0
+            )
+        )
+        .join(Venta, DetalleVenta.venta_id == Venta.id)
+        .filter(
+            Venta.fecha >= fecha_inicio,
+            Venta.fecha < fecha_fin
+        )
+        .scalar()
+    )
+
+    ganancia_bruta = (
+        db.session.query(
+            func.coalesce(
+                func.sum(
+                    (DetalleVenta.precio_unitario - DetalleVenta.costo_unitario)
+                    * DetalleVenta.cantidad
+                ),
+                0
+            )
+        )
+        .join(Venta, DetalleVenta.venta_id == Venta.id)
+        .filter(
+            Venta.fecha >= fecha_inicio,
+            Venta.fecha < fecha_fin
+        )
+        .scalar()
+    )
+
+    perdidas = (
+        db.session.query(
+            func.coalesce(
+                func.sum(
+                    PerdidaInventario.costo_unitario
+                    * PerdidaInventario.cantidad
+                ),
+                0
+            )
+        )
+        .filter(
+            PerdidaInventario.fecha >= fecha_inicio,
+            PerdidaInventario.fecha < fecha_fin
+        )
+        .scalar()
+    )
+
+    ingresos = (
+        db.session.query(func.coalesce(func.sum(MovimientoCaja.monto), 0))
+        .filter(
+            MovimientoCaja.tipo == "INGRESO",
+            MovimientoCaja.fecha >= fecha_inicio,
+            MovimientoCaja.fecha < fecha_fin
+        )
+        .scalar()
+    )
+
+    egresos = (
+        db.session.query(func.coalesce(func.sum(MovimientoCaja.monto), 0))
+        .filter(
+            MovimientoCaja.tipo == "EGRESO",
+            MovimientoCaja.fecha >= fecha_inicio,
+            MovimientoCaja.fecha < fecha_fin
+        )
+        .scalar()
+    )
+
+    ventas = Decimal(str(ventas))
+    costo_ventas = Decimal(str(costo_ventas))
+    ganancia_bruta = Decimal(str(ganancia_bruta))
+    perdidas = Decimal(str(perdidas))
+    ingresos = Decimal(str(ingresos))
+    egresos = Decimal(str(egresos))
+
+    return {
+        "ventas": ventas,
+        "costo_ventas": costo_ventas,
+        "ganancia_bruta": ganancia_bruta,
+        "perdidas": perdidas,
+        "resultado_tras_perdidas": ganancia_bruta - perdidas,
+        "ingresos": ingresos,
+        "egresos": egresos
+    }
 
 @bp.route("/")
 @login_required
@@ -261,7 +359,7 @@ def cerrar():
 @login_required
 @solo_admin
 def historial():
-    """Historial general de cajas. Solo administrador."""
+    """Historial general de cajas y resumen financiero del dueño."""
 
     cajas = (
         Caja.query
@@ -269,9 +367,27 @@ def historial():
         .all()
     )
 
+    fecha_actual = ahora()
+
+    # Inicio y final del día actual en hora dominicana.
+    inicio_dia = fecha_actual.replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
+    fin_dia = inicio_dia + timedelta(days=1)
+
+    # Inicio y final del mes actual.
+    inicio_mes = inicio_dia.replace(day=1)
+    fin_mes = (inicio_mes + timedelta(days=32)).replace(day=1)
+
+    resumen_dia = obtener_resumen_periodo(inicio_dia, fin_dia)
+    resumen_mes = obtener_resumen_periodo(inicio_mes, fin_mes)
+
     return render_template(
         "caja/historial.html",
-        cajas=cajas
+        cajas=cajas,
+        resumen_dia=resumen_dia,
+        resumen_mes=resumen_mes,
+        fecha_actual=fecha_actual
     )
 
 
