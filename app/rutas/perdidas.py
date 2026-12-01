@@ -45,6 +45,43 @@ def obtener_resumen_perdidas(fecha_inicio, fecha_fin):
     }
 
 
+def obtener_desglose_perdidas(fecha_inicio, fecha_fin):
+    """Calcula el valor y las unidades perdidas por cada motivo."""
+
+    motivos = {
+        "vencido": {"total": Decimal("0"), "unidades": 0},
+        "dañado": {"total": Decimal("0"), "unidades": 0},
+        "perdido": {"total": Decimal("0"), "unidades": 0},
+        "otro": {"total": Decimal("0"), "unidades": 0}
+    }
+
+    resultados = (
+        db.session.query(
+            PerdidaInventario.motivo,
+            func.sum(
+                PerdidaInventario.costo_unitario
+                * PerdidaInventario.cantidad
+            ),
+            func.sum(PerdidaInventario.cantidad)
+        )
+        .filter(
+            PerdidaInventario.fecha >= fecha_inicio,
+            PerdidaInventario.fecha < fecha_fin
+        )
+        .group_by(PerdidaInventario.motivo)
+        .all()
+    )
+
+    for motivo, total, unidades in resultados:
+        if motivo in motivos:
+            motivos[motivo] = {
+                "total": Decimal(str(total or 0)),
+                "unidades": int(unidades or 0)
+            }
+
+    return motivos
+
+
 @bp.route("/")
 @login_required
 @solo_admin
@@ -77,12 +114,15 @@ def index():
     resumen_dia = obtener_resumen_perdidas(inicio_dia, fin_dia)
     resumen_mes = obtener_resumen_perdidas(inicio_mes, fin_mes)
 
+    desglose_mes = obtener_desglose_perdidas(inicio_mes, fin_mes)
+
     return render_template(
         "perdidas/index.html",
         productos=productos,
         perdidas=perdidas,
         resumen_dia=resumen_dia,
-        resumen_mes=resumen_mes
+        resumen_mes=resumen_mes,
+        desglose_mes=desglose_mes
     )
 
 
@@ -143,3 +183,4 @@ def registrar():
         flash("Verifica los datos introducidos.", "danger")
 
     return redirect(url_for("perdidas.index"))
+
