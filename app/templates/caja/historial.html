@@ -8,9 +8,18 @@
 
     <h2 class="mb-3">Historial de cajas</h2>
 
-    <a href="{{ url_for('caja.index') }}" class="btn btn-outline-secondary mb-3">
+    <div class="d-flex flex-wrap gap-2 mb-3">
+
+    <a href="{{ url_for('caja.index') }}" class="btn btn-outline-secondary">
         Volver a caja
     </a>
+
+    <a href="{{ url_for('perdidas.index') }}" class="btn btn-danger">
+        <i class="bi bi-exclamation-triangle"></i>
+        Pérdidas de inventario
+    </a>
+
+</div>
 
     <!-- RESUMEN DEL DIA -->
     <h4 class="mb-3">Resumen de hoy</h4>
